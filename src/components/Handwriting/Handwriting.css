@@ -1,0 +1,311 @@
+@import url("https://fonts.googleapis.com/css2?family=Edu+NSW+ACT+Foundation:wght@400;500;600;700&display=swap");
+
+.handwriting-page {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    padding: 96px 24px 24px;
+    background: #fff;
+    color: #222;
+}
+
+.handwriting-shell {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 18px;
+    width: min(1100px, 100%);
+    margin: 0 auto;
+}
+
+.handwriting-form {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    width: min(620px, 100%);
+}
+
+.handwriting-form input {
+    flex: 1;
+    min-width: 0;
+    padding: 9px 14px;
+    border: 1px solid #aaa;
+    border-radius: 7px;
+    outline: none;
+    background: #fff;
+    color: #222;
+    font:
+        1.15rem Urbanist,
+        sans-serif;
+}
+
+.handwriting-form input:focus {
+    border-color: #646cff;
+    box-shadow: 0 0 0 2px rgba(100, 108, 255, 0.16);
+}
+
+.write-button,
+.control-button {
+    padding: 8px 19px;
+    border: 0;
+    border-radius: 7px;
+    background: #eee;
+    color: #333;
+    cursor: pointer;
+    font:
+        1rem Urbanist,
+        sans-serif;
+    transition: background 0.18s;
+}
+
+.write-button,
+.primary-control {
+    background: #646cff;
+    color: #fff;
+}
+
+.write-button:hover,
+.primary-control:hover {
+    background: #535bf2;
+}
+
+.control-button:not(.primary-control):hover {
+    background: #ddd;
+}
+
+.handwriting-board {
+    position: relative;
+    width: 100%;
+    height: min(50vh, 400px);
+    min-height: 340px;
+    overflow: auto hidden;
+    /* border-radius: 8px; */
+    background: linear-gradient(
+        to bottom,
+        #daf3ff 0%,
+        #daf3ff 33.333%,
+        #d3e7d4 33.333%,
+        #d3e7d4 66.666%,
+        #dcd6c2 66.666%,
+        #dcd6c2 100%
+    );
+    scrollbar-color: #c7cadb transparent;
+    scrollbar-width: thin;
+}
+
+.guide-line {
+    position: absolute;
+    z-index: 0;
+    right: 0;
+    left: 0;
+    border-top: 1px dashed rgba(67, 82, 112, 0.25);
+    pointer-events: none;
+}
+
+.guide-sky-top {
+    border-top: 5px dashed #1e83bc;
+    /* border-bottom: 5px dashed #1e83bc; */
+}
+
+.guide-sky {
+    top: 33.333%;
+    border-top: 5px dashed #467c4a;
+    transform: translateY(-50%);
+}
+.guide-dirt {
+    top: 66.666%;
+    border-top: 5px solid #292a1a;
+    transform: translateY(-50%);
+}
+
+.guide-dirt-bottom {
+    top: 100%;
+    border-top: 5px dashed #292a1a;
+    transform: translateY(-100%);
+}
+
+.letter-row {
+    position: absolute;
+    top: calc(66.666% - 0.885em);
+    left: 0;
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    width: max-content;
+    min-width: 100%;
+    padding: 0 24px;
+    font-size: 340px;
+    line-height: 1;
+    white-space: nowrap;
+}
+
+.handwriting-letter {
+    display: inline-block;
+    flex: 0 0 auto;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #000;
+    cursor: pointer;
+    font: inherit;
+    line-height: 1;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.handwriting-letter:focus-visible {
+    outline: 2px solid #646cff;
+    outline-offset: 0;
+    border-radius: 5px;
+}
+
+.handwriting-glyph {
+    display: inline-block;
+    font-family: "Edu NSW ACT Foundation", sans-serif;
+    font-size: 1em;
+    font-weight: 500;
+    line-height: 1;
+}
+
+.handwriting-glyph-svg {
+    display: inline-block;
+    width: 190px;
+    /* height: 100px; */
+    overflow: visible;
+    vertical-align: baseline;
+}
+
+.handwriting-stroke {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 0.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+}
+
+.handwriting-letter.waiting .handwriting-stroke {
+    opacity: 0.2;
+}
+
+.handwriting-letter.drawing .handwriting-stroke {
+    animation: handwriting-stroke-draw 0.45s ease-out forwards;
+    animation-delay: var(--stroke-delay, 0s);
+}
+
+.handwriting-letter.paused .handwriting-stroke {
+    animation-play-state: paused;
+}
+
+.handwriting-letter.complete .handwriting-stroke {
+    stroke-dashoffset: 0;
+}
+
+.handwriting-letter.waiting .handwriting-glyph {
+    opacity: 0.2;
+}
+
+.handwriting-letter.drawing .handwriting-glyph {
+    animation: font-write 0.65s steps(18, end) both;
+}
+
+.handwriting-letter.paused .handwriting-glyph {
+    animation-play-state: paused;
+}
+
+.handwriting-letter.complete .handwriting-glyph {
+    opacity: 1;
+}
+
+.word-space {
+    flex: 0 0 auto;
+    color: transparent;
+    font-family: "Edu NSW ACT Foundation", sans-serif;
+    font-size: 1em;
+    line-height: 1;
+    white-space: pre;
+}
+
+.handwriting-controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+}
+
+.loop-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 10px;
+    color: #444;
+    cursor: pointer;
+    font:
+        1rem Urbanist,
+        sans-serif;
+}
+
+.loop-toggle input {
+    accent-color: #646cff;
+}
+
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    clip-path: inset(50%);
+}
+
+@keyframes font-write {
+    from {
+        clip-path: inset(0 100% 0 0);
+    }
+    to {
+        clip-path: inset(0 0 0 0);
+    }
+}
+
+@keyframes handwriting-stroke-draw {
+    to {
+        stroke-dashoffset: 0;
+    }
+}
+
+@media (max-width: 640px) {
+    .handwriting-page {
+        padding: 90px 12px 18px;
+    }
+    .handwriting-shell {
+        gap: 13px;
+    }
+    .handwriting-board {
+        min-height: 320px;
+    }
+    .letter-row {
+        font-size: 220px;
+    }
+    .handwriting-form {
+        gap: 7px;
+    }
+    .write-button {
+        padding-right: 13px;
+        padding-left: 13px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .handwriting-letter.drawing .handwriting-glyph {
+        animation-duration: 0.01ms;
+    }
+    .handwriting-letter.drawing .handwriting-stroke {
+        animation-duration: 0.01ms;
+        animation-delay: 0s;
+    }
+}

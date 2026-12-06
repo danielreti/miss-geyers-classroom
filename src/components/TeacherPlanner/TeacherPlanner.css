@@ -1,0 +1,124 @@
+
+/* VOICE: calm, practical classroom day book — fast to scan at 8:50am.
+   IDEA: a teacher's printed week-to-a-page planner, bell times down the side.
+   PICTURE: the week grid itself, colour-coded by subject like the old colour key.
+   COLOUR and TYPE: white paper, deep ink, one coral accent; Figtree throughout.
+   LAYOUT: tabs (Today / Week / Setup); week grid left, to-dos + links right; one day at a time on phones. */
+.teacher-planner-page{color-scheme:light dark;--bg:light-dark(#ffffff,#14171c);--pap:light-dark(#f6f5f1,#1c2027);--ink:light-dark(#1d2433,#e9ebef);--mut:light-dark(#646b78,#9aa1ad);--line:light-dark(#e3e1da,#2c313a);--acc:#e4572e;--accs:light-dark(#fde9e2,#3a2119)}
+.teacher-planner-page[data-theme=light]{color-scheme:light}.teacher-planner-page[data-theme=dark]{color-scheme:dark}
+.teacher-planner-page *{box-sizing:border-box;min-width:0}
+.teacher-planner-page{height:100%;overflow:auto;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;padding-top:76px}
+.teacher-planner-page button,.teacher-planner-page input,.teacher-planner-page select,.teacher-planner-page textarea{font:inherit;color:inherit}
+.teacher-planner-page input,.teacher-planner-page select,.teacher-planner-page textarea{font-size:16px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:40px}
+.teacher-planner-page button{cursor:pointer;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:8px 14px;min-height:40px;font-weight:600}
+.teacher-planner-page button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.teacher-planner-page :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.teacher-planner-page a{color:inherit}
+@media (prefers-reduced-motion:reduce){.teacher-planner-page *,.teacher-planner-page *::before,.teacher-planner-page *::after{animation:none!important;transition:none!important}}
+
+
+/* ==== next style block ==== */
+
+
+.teacher-planner-page header{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px;padding:16px max(4vw,16px);border-bottom:1px solid var(--line);background:var(--pap)}
+.teacher-planner-page header h1{font-size:22px;line-height:1.1;margin:0;font-weight:800}
+.teacher-planner-page header h1 small{display:block;font-size:13px;font-weight:500;color:var(--mut)}
+.teacher-planner-page nav{display:flex;gap:4px;margin-left:auto}
+.teacher-planner-page nav a{text-decoration:none;padding:9px 14px;border-radius:999px;font-weight:600;color:var(--mut)}
+.teacher-planner-page nav a[aria-current=page]{background:var(--ink);color:var(--bg)}
+.teacher-planner-page #saved{font-size:13px;color:var(--mut);min-width:4em}
+
+
+/* ==== next style block ==== */
+
+
+.teacher-planner-page main{padding:20px max(4vw,16px) 48px;max-width:1500px;margin:0 auto}
+.teacher-planner-page .bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:14px}
+.teacher-planner-page .bar h2{font-size:28px;line-height:1.1;margin:0 auto 0 0;font-weight:800}
+.teacher-planner-page .bar h2 small{font-size:15px;font-weight:500;color:var(--mut);margin-left:8px}
+.teacher-planner-page .layout{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:24px;align-items:start}
+@media(max-width:1100px){.teacher-planner-page .layout{grid-template-columns:minmax(0,1fr)}}
+.teacher-planner-page .grid{display:grid;grid-template-columns:86px repeat(5,minmax(0,1fr));border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--line);gap:1px}
+.teacher-planner-page .grid>div{background:var(--bg)}
+.teacher-planner-page .t{padding:8px;font-weight:700;font-size:15px;white-space:nowrap}
+.teacher-planner-page .t small{display:block;font-weight:500;color:var(--mut);font-size:13px;white-space:normal}
+.teacher-planner-page .h{padding:8px;background:var(--pap)!important}
+.teacher-planner-page .h b{display:block;font-size:15px}
+.teacher-planner-page .h.today b{color:var(--acc)}
+.teacher-planner-page .h input{width:100%;margin-top:4px;font-size:14px;min-height:34px;padding:5px 8px;background:var(--bg)}
+.teacher-planner-page .br{grid-column:2/-1;padding:4px 10px;font-size:13px;color:var(--mut);background:var(--pap)!important;display:flex;align-items:center}
+.teacher-planner-page .tb{background:var(--pap)!important;color:var(--mut)}
+.teacher-planner-page .cell{padding:8px 10px;cursor:pointer;border-left:5px solid var(--c,transparent)!important;background:color-mix(in srgb,var(--c,transparent) 14%,var(--bg))!important;display:flex;flex-direction:column;gap:2px}
+.teacher-planner-page .cell:hover{background:color-mix(in srgb,var(--c,#888) 24%,var(--bg))!important}
+.teacher-planner-page .cell .sub{font-weight:700;font-size:15px}
+.teacher-planner-page .cell .note{font-size:13px;color:var(--mut);white-space:pre-wrap}
+.teacher-planner-page .cell .empty{color:var(--mut);font-size:13px}
+.teacher-planner-page .cell a,.teacher-planner-page .lk{font-size:13px;font-weight:600;color:var(--acc);text-decoration:none;align-self:flex-start}
+.teacher-planner-page .dcell{padding:5px 8px;font-size:13px;cursor:pointer;background:var(--pap)!important;color:var(--mut);display:flex;flex-wrap:wrap;gap:0 6px;align-items:center}
+.teacher-planner-page .dcell .add{opacity:.55}.teacher-planner-page .dcell:hover .add,.teacher-planner-page .dcell:focus .add{opacity:1;color:var(--acc)}
+.teacher-planner-page .dcell.on{background:var(--accs)!important;color:var(--ink);border-left:5px solid var(--acc)!important}
+.teacher-planner-page .dcell.on b{color:var(--acc)}
+.teacher-planner-page .mbtn{border:0;background:none;padding:2px 0;min-height:0;font-size:13px;font-weight:600;color:var(--acc);margin-top:4px}
+.teacher-planner-page .mcell{padding:6px 8px;display:flex;flex-direction:column;gap:4px}
+.teacher-planner-page .mchip{text-align:left;border:0;border-left:4px solid var(--ink);background:var(--pap);border-radius:6px;padding:4px 8px;min-height:0;font-size:13px;font-weight:500}
+.teacher-planner-page .mchip b{font-weight:700;margin-right:4px}
+.teacher-planner-page .daytabs{display:none;gap:4px;margin-bottom:10px}
+.teacher-planner-page .daytabs button{flex:1;padding:8px 0}
+.teacher-planner-page .daytabs button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+@media(max-width:760px){.teacher-planner-page .daytabs{display:flex}.teacher-planner-page .grid{grid-template-columns:70px minmax(0,1fr)}
+ .teacher-planner-page .grid[data-day="0"] .c:not(.d0),.teacher-planner-page .grid[data-day="1"] .c:not(.d1),.teacher-planner-page .grid[data-day="2"] .c:not(.d2),.teacher-planner-page .grid[data-day="3"] .c:not(.d3),.teacher-planner-page .grid[data-day="4"] .c:not(.d4){display:none}}
+.teacher-planner-page .side section{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:16px}
+.teacher-planner-page .side h3{font-size:17px;margin:0 0 8px}
+.teacher-planner-page .side h4{font-size:13px;color:var(--mut);margin:12px 0 4px;font-weight:600}
+.teacher-planner-page .todo{list-style:none;margin:0;padding:0}
+.teacher-planner-page .todo li{display:flex;align-items:flex-start;gap:8px;padding:5px 0;border-bottom:1px dashed var(--line)}
+.teacher-planner-page .todo input[type=checkbox]{width:20px;height:20px;min-height:0;margin-top:2px;accent-color:var(--acc);flex:none}
+.teacher-planner-page .todo .tx{flex:1}
+.teacher-planner-page .todo .done .tx{text-decoration:line-through;color:var(--mut)}
+.teacher-planner-page .tag{font-size:12px;background:var(--accs);border-radius:999px;padding:1px 8px;margin-left:4px;white-space:nowrap}
+.teacher-planner-page .x{border:0;background:none;color:var(--mut);padding:0 6px;min-height:28px;font-size:18px}
+.teacher-planner-page .add{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;margin-top:10px}
+.teacher-planner-page .add .more{grid-column:1/-1;display:flex;gap:6px}
+.teacher-planner-page .add .more>*{flex:1}
+.teacher-planner-page .hrs div{display:grid;grid-template-columns:110px minmax(0,1fr) 44px;gap:8px;align-items:center;font-size:14px}
+.teacher-planner-page .hrs i{display:block;height:10px;border-radius:5px;background:var(--c)}
+.teacher-planner-page .hrs span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.teacher-planner-page .links li{border:0;padding:4px 0}
+.teacher-planner-page .hint{font-size:13px;color:var(--mut)}
+
+
+/* ==== next style block ==== */
+
+
+.teacher-planner-page .today{max-width:760px}
+.teacher-planner-page .slot{display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;padding:12px 0;border-bottom:1px solid var(--line)}
+.teacher-planner-page .slot .tm{font-size:22px;font-weight:800;white-space:nowrap;line-height:1.1}
+.teacher-planner-page .slot .tm small{display:block;font-size:13px;font-weight:500;color:var(--mut)}
+.teacher-planner-page .slot .bd{border-left:5px solid var(--c,var(--line));padding-left:12px}
+.teacher-planner-page .slot .bd b{font-size:18px}
+.teacher-planner-page .slot.brk{padding:6px 0;color:var(--mut)}
+.teacher-planner-page .slot.brk .tm{font-size:15px;font-weight:600}
+.teacher-planner-page .slot.dut{color:var(--ink)}.teacher-planner-page .slot.dut .bd{border-left-color:var(--acc)}.teacher-planner-page .slot.dut b{color:var(--acc)}
+.teacher-planner-page .slot.mt .bd{border-left-color:var(--ink)}
+.teacher-planner-page .slot.now{background:var(--accs);border-radius:10px;padding-inline:10px;margin-inline:-10px}
+.teacher-planner-page .slot.now .tm{color:var(--acc)}
+.teacher-planner-page .slot.past{opacity:.55}
+.teacher-planner-page .big{display:inline-block;margin-top:6px;padding:8px 14px;background:var(--acc);color:#fff;border-radius:8px;text-decoration:none;font-weight:700}
+.teacher-planner-page .ev-note{background:var(--accs);padding:10px 14px;border-radius:10px;margin-bottom:10px;font-weight:600}
+.teacher-planner-page .setup{max-width:980px}
+.teacher-planner-page .setup section{margin-bottom:32px}
+.teacher-planner-page .setup h3{font-size:20px;margin:0 0 4px}
+.teacher-planner-page .rows{display:grid;gap:6px;margin-top:10px}
+.teacher-planner-page .srow{display:grid;grid-template-columns:140px 140px minmax(0,1fr) 110px minmax(0,1fr) 44px;gap:6px}
+.teacher-planner-page .subrow{display:grid;grid-template-columns:52px minmax(0,1fr) 44px;gap:6px;max-width:420px}
+.teacher-planner-page .subrow input[type=color]{padding:2px;height:40px}
+@media(max-width:700px){.teacher-planner-page .srow{grid-template-columns:1fr 1fr;padding-bottom:8px;border-bottom:1px solid var(--line)}}
+.teacher-planner-page textarea.json{width:100%;min-height:120px;font-family:ui-monospace,monospace;font-size:13px}
+.teacher-planner-page dialog{border:1px solid var(--line);border-radius:14px;padding:20px;width:min(460px,94vw);background:var(--bg);color:var(--ink)}
+.teacher-planner-page dialog::backdrop{background:rgb(0 0 0/.35)}
+.teacher-planner-page dialog h3{margin:0 0 12px;font-size:20px}
+.teacher-planner-page dialog label{display:block;font-size:14px;font-weight:600;margin:10px 0 4px}
+.teacher-planner-page dialog input,.teacher-planner-page dialog textarea{width:100%}
+.teacher-planner-page dialog .act{display:flex;gap:8px;margin-top:16px;justify-content:flex-end;flex-wrap:wrap}
+.teacher-planner-page .chk{display:flex!important;gap:8px;align-items:center;font-weight:500!important}
+.teacher-planner-page .chk input{width:auto;min-height:0}

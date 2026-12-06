@@ -8,6 +8,9 @@ const TAB_ORDER = [
     "/picker",
     "/groups",
     "/whiteboard",
+    "/handwriting",
+    "/planner",
+    "/sound-trails",
     "/timer",
     "/beatGame",
 ];
@@ -62,6 +65,25 @@ export default function Banner() {
                 Infinite Canvas
             </Link>
 
+            <Link
+                to="/handwriting"
+                className={`banner-link${location.pathname === "/handwriting" ? " active" : ""}`}
+            >
+                Handwriting
+            </Link>
+
+            <Link
+                to="/planner"
+                className={`banner-link${location.pathname === "/planner" ? " active" : ""}`}
+            >
+                Teacher Planner
+            </Link>
+            <Link
+                to="/sound-trails"
+                className={`banner-link${location.pathname === "/sound-trails" ? " active" : ""}`}
+            >
+                Sound Trails
+            </Link>
             <Link
                 to="/timer"
                 className={`banner-link${location.pathname === "/timer" ? " active" : ""}`}
