@@ -7,9 +7,9 @@
     width: 100%;
     height: 100%;
     overflow: auto;
-    padding: 96px 24px 24px;
-    background: #fff;
-    color: #222;
+    padding: 24px;
+    background: var(--bg);
+    color: var(--text);
 }
 
 .handwriting-shell {
@@ -32,19 +32,17 @@
     flex: 1;
     min-width: 0;
     padding: 9px 14px;
-    border: 1px solid #aaa;
+    border: 1px solid var(--border);
     border-radius: 7px;
     outline: none;
-    background: #fff;
-    color: #222;
-    font:
-        1.15rem Urbanist,
-        sans-serif;
+    background: var(--surface);
+    color: var(--text);
+    font: 1.15rem var(--font-sans);
 }
 
 .handwriting-form input:focus {
-    border-color: #646cff;
-    box-shadow: 0 0 0 2px rgba(100, 108, 255, 0.16);
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px var(--accent-soft);
 }
 
 .write-button,
@@ -52,44 +50,49 @@
     padding: 8px 19px;
     border: 0;
     border-radius: 7px;
-    background: #eee;
-    color: #333;
+    background: var(--surface-2);
+    color: var(--text);
     cursor: pointer;
-    font:
-        1rem Urbanist,
-        sans-serif;
+    font: 1rem var(--font-sans);
     transition: background 0.18s;
 }
 
 .write-button,
 .primary-control {
-    background: #646cff;
-    color: #fff;
+    background: var(--accent);
+    color: var(--accent-contrast);
 }
 
 .write-button:hover,
 .primary-control:hover {
-    background: #535bf2;
+    background: var(--accent-hover);
 }
 
 .control-button:not(.primary-control):hover {
-    background: #ddd;
+    background: var(--border);
 }
 
 .handwriting-board {
+    /* The masters are authored on a 1353-unit tall canvas whose x-height line
+       sits at 521 and whose baseline sits at 940. Glyph viewBoxes are framed so
+       those two lines land at exactly one third and two thirds of the box, so
+       the board draws its rules at the same proportions and every glyph sits on
+       them regardless of the board's pixel height. */
+    --board-height: clamp(340px, 50vh, 400px);
+    --x-height-line: 33.333%;
+    --baseline-line: 66.666%;
     position: relative;
     width: 100%;
-    height: min(50vh, 400px);
-    min-height: 340px;
+    height: var(--board-height);
     overflow: auto hidden;
     /* border-radius: 8px; */
     background: linear-gradient(
         to bottom,
         #daf3ff 0%,
-        #daf3ff 33.333%,
-        #d3e7d4 33.333%,
-        #d3e7d4 66.666%,
-        #dcd6c2 66.666%,
+        #daf3ff var(--x-height-line),
+        #d3e7d4 var(--x-height-line),
+        #d3e7d4 var(--baseline-line),
+        #dcd6c2 var(--baseline-line),
         #dcd6c2 100%
     );
     scrollbar-color: #c7cadb transparent;
@@ -111,12 +114,12 @@
 }
 
 .guide-sky {
-    top: 33.333%;
+    top: var(--x-height-line);
     border-top: 5px dashed #467c4a;
     transform: translateY(-50%);
 }
 .guide-dirt {
-    top: 66.666%;
+    top: var(--baseline-line);
     border-top: 5px solid #292a1a;
     transform: translateY(-50%);
 }
@@ -129,27 +132,28 @@
 
 .letter-row {
     position: absolute;
-    top: calc(66.666% - 0.885em);
+    top: 0;
     left: 0;
     display: flex;
-    align-items: baseline;
+    align-items: stretch;
     justify-content: center;
     width: max-content;
     min-width: 100%;
+    height: 100%;
     padding: 0 24px;
-    font-size: 340px;
+    font-size: var(--board-height);
     line-height: 1;
     white-space: nowrap;
 }
 
 .handwriting-letter {
-    display: inline-block;
+    display: block;
     flex: 0 0 auto;
     margin: 0;
     padding: 0;
     border: 0;
     background: transparent;
-    color: #000;
+    color: var(--handwriting-ink);
     cursor: pointer;
     font: inherit;
     line-height: 1;
@@ -157,7 +161,7 @@
 }
 
 .handwriting-letter:focus-visible {
-    outline: 2px solid #646cff;
+    outline: 2px solid var(--accent);
     outline-offset: 0;
     border-radius: 5px;
 }
@@ -165,43 +169,44 @@
 .handwriting-glyph {
     display: inline-block;
     font-family: "Edu NSW ACT Foundation", sans-serif;
-    font-size: 1em;
+    /* Sizes the print fallback so its baseline lands on the baseline rule. */
+    font-size: 0.87em;
     font-weight: 500;
     line-height: 1;
 }
 
 .handwriting-glyph-svg {
-    display: inline-block;
-    width: 190px;
-    /* height: 100px; */
+    display: block;
+    width: auto;
+    height: 100%;
     overflow: visible;
-    vertical-align: baseline;
 }
 
-.handwriting-stroke {
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 0.7;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    stroke-dasharray: 1;
+/* The pen guides are drawn as a white stroke mask over the ink outline: one
+   dash and one gap spanning the path's whole length, animated from a full
+   offset down to zero so the ink is revealed in the order the pen wrote it. */
+.handwriting-pen-stroke {
     stroke-dashoffset: 1;
 }
 
-.handwriting-letter.waiting .handwriting-stroke {
-    opacity: 0.2;
+.handwriting-letter.waiting .handwriting-pen-stroke {
+    animation: none;
 }
 
-.handwriting-letter.drawing .handwriting-stroke {
-    animation: handwriting-stroke-draw 0.45s ease-out forwards;
+.handwriting-letter.drawing .handwriting-pen-stroke {
+    animation-name: handwriting-pen-draw;
+    animation-duration: var(--stroke-duration, 0.55s);
+    animation-timing-function: ease-in-out;
     animation-delay: var(--stroke-delay, 0s);
+    animation-fill-mode: forwards;
 }
 
-.handwriting-letter.paused .handwriting-stroke {
+.handwriting-letter.paused .handwriting-pen-stroke {
     animation-play-state: paused;
 }
 
-.handwriting-letter.complete .handwriting-stroke {
+.handwriting-letter.complete .handwriting-pen-stroke {
+    animation: none;
     stroke-dashoffset: 0;
 }
 
@@ -223,11 +228,15 @@
 
 .word-space {
     flex: 0 0 auto;
-    color: transparent;
-    font-family: "Edu NSW ACT Foundation", sans-serif;
-    font-size: 1em;
+    width: calc(var(--board-height) * 0.3);
     line-height: 1;
-    white-space: pre;
+}
+
+.handwriting-status {
+    margin: 0;
+    color: var(--text-muted);
+    font: 0.9rem var(--font-sans);
+    text-align: center;
 }
 
 .handwriting-controls {
@@ -242,15 +251,13 @@
     align-items: center;
     gap: 6px;
     padding: 7px 10px;
-    color: #444;
+    color: var(--text-muted);
     cursor: pointer;
-    font:
-        1rem Urbanist,
-        sans-serif;
+    font: 1rem var(--font-sans);
 }
 
 .loop-toggle input {
-    accent-color: #646cff;
+    accent-color: var(--accent);
 }
 
 .visually-hidden {
@@ -272,7 +279,10 @@
     }
 }
 
-@keyframes handwriting-stroke-draw {
+@keyframes handwriting-pen-draw {
+    from {
+        stroke-dashoffset: 1;
+    }
     to {
         stroke-dashoffset: 0;
     }
@@ -280,16 +290,13 @@
 
 @media (max-width: 640px) {
     .handwriting-page {
-        padding: 90px 12px 18px;
+        padding: 12px 12px 18px;
     }
     .handwriting-shell {
         gap: 13px;
     }
     .handwriting-board {
-        min-height: 320px;
-    }
-    .letter-row {
-        font-size: 220px;
+        --board-height: clamp(280px, 46vh, 340px);
     }
     .handwriting-form {
         gap: 7px;
@@ -304,7 +311,7 @@
     .handwriting-letter.drawing .handwriting-glyph {
         animation-duration: 0.01ms;
     }
-    .handwriting-letter.drawing .handwriting-stroke {
+    .handwriting-letter.drawing .handwriting-pen-stroke {
         animation-duration: 0.01ms;
         animation-delay: 0s;
     }

@@ -1,19 +1,85 @@
 :root {
-    /* font-family: system-ui, Avenir, Helvetica, Arial, sans-serif; */
-    font-family:
-        Urbanist, "Lucida Sans", "Lucida Sans Regular", "Lucida Grande",
-        "Lucida Sans Unicode", Geneva, Verdana, sans-serif;
+    --font-sans:
+        "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+    --accent: #8b5cf6;
+    --accent-hover: #7c3aed;
+    --accent-soft: #ede9fe;
+    --accent-contrast: #ffffff;
+
+    --bg: #f6f7fb;
+    --surface: #ffffff;
+    --surface-2: #f1f2f7;
+    --border: #e3e5ec;
+    --text: #1a1c23;
+    --text-muted: #6b7280;
+    --shadow-sm: 0 1px 2px rgba(16, 18, 27, 0.06);
+    --shadow-md: 0 4px 16px rgba(16, 18, 27, 0.08);
+    --shadow-lg: 0 12px 32px rgba(16, 18, 27, 0.12);
+
+    --danger: #dc3545;
+    --danger-soft: #ffeaea;
+    --success: #28a745;
+    --success-hover: #218838;
+
+    /* Drawing surface for the whiteboard */
+    --canvas-bg: #ffffff;
+    --canvas-grid: #e0e0e0;
+    --canvas-dot: #c0c0c0;
+    --canvas-stroke: #1a1c23;
+
+    /* The handwriting board is always light "paper", so its ink stays dark */
+    --handwriting-ink: #1a1c23;
+
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 18px;
+
+    --sidebar-width: 248px;
+    --sidebar-collapsed-width: 68px;
+    --header-height: 60px;
+
+    color-scheme: light;
+    font-family: var(--font-sans);
     line-height: 1.5;
     font-weight: 400;
-
-    color-scheme: light dark;
-    color: rgba(255, 255, 255, 0.87);
-    background-color: #ffffff;
-
+    /* Kept in sync with data-theme so light-dark() follows the app theme
+       rather than the operating system preference. */
     font-synthesis: none;
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+}
+
+:root[data-theme="dark"] {
+    --accent: #a78bfa;
+    --accent-hover: #c4b5fd;
+    --accent-soft: #2e2a45;
+    --accent-contrast: #16121f;
+
+    --bg: #0f1117;
+    --surface: #171a22;
+    --surface-2: #1e222c;
+    --border: #2a2f3b;
+    --text: #e8eaf0;
+    --text-muted: #9aa1b1;
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+    --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.45);
+    --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.55);
+
+    --danger: #f87171;
+    --danger-soft: #3a1f22;
+    --success: #34d399;
+    --success-hover: #10b981;
+
+    --canvas-bg: #171a22;
+    --canvas-grid: #2f3542;
+    --canvas-dot: #3d4453;
+    --canvas-stroke: #e8eaf0;
+
+    --handwriting-ink: #1a1c23;
+
+    color-scheme: dark;
 }
 
 * {
@@ -22,16 +88,58 @@
     box-sizing: border-box;
 }
 
-body {
-    margin: 0 auto;
-    padding: 0;
-    overflow: hidden;
-    width: 100vw;
-    height: 100vh;
-    color: black;
-}
-
+html,
+body,
 #root {
     width: 100%;
     height: 100%;
+}
+
+body {
+    margin: 0;
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: 1.5;
+}
+
+button,
+input,
+select,
+textarea {
+    font: inherit;
+    color: inherit;
+}
+
+a {
+    color: var(--accent);
+}
+
+:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+/* Pages that use light-dark() declare their own color-scheme, which would
+   otherwise follow the OS. Pin them to the theme chosen in the app. */
+:root[data-theme="light"] .teacher-planner-page,
+:root[data-theme="light"] .sound-trails-page {
+    color-scheme: light;
+}
+
+:root[data-theme="dark"] .teacher-planner-page,
+:root[data-theme="dark"] .sound-trails-page {
+    color-scheme: dark;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
 }

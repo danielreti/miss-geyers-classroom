@@ -39,9 +39,37 @@ const getDiceDots = (value) => {
     return patterns[value] || patterns[1];
 };
 
+// Canvas drawing happens outside CSS, so read the theme tokens directly and
+// re-read them whenever the theme attribute changes.
+function useCanvasColors() {
+    const read = () => {
+        const styles = getComputedStyle(document.documentElement);
+        return {
+            grid: styles.getPropertyValue("--canvas-grid").trim() || "#e0e0e0",
+            dot: styles.getPropertyValue("--canvas-dot").trim() || "#c0c0c0",
+            stroke:
+                styles.getPropertyValue("--canvas-stroke").trim() || "#1a1c23",
+        };
+    };
+    const [colors, setColors] = useState(read);
+
+    useEffect(() => {
+        const observer = new MutationObserver(() => setColors(read()));
+        observer.observe(document.documentElement, {
+            attributes: true,
+            attributeFilter: ["data-theme"],
+        });
+        return () => observer.disconnect();
+    }, []);
+
+    return colors;
+}
+
 const InfiniteCanvas = () => {
     const canvasRef = useRef(null);
     const gridCanvasRef = useRef(null);
+    const wrapperRef = useRef(null);
+    const canvasColors = useCanvasColors();
     const [isDrawing, setIsDrawing] = useState(false);
     const [isPanning, setIsPanning] = useState(false);
     const [scale, setScale] = useState(1);
@@ -93,7 +121,7 @@ const InfiniteCanvas = () => {
             Math.ceil((gridCanvas.height - offset.y) / scale) * gridSize;
 
         if (gridType === "lined") {
-            ctx.strokeStyle = "#e0e0e0";
+            ctx.strokeStyle = canvasColors.grid;
             ctx.lineWidth = 1 / scale;
             ctx.beginPath();
 
@@ -107,7 +135,7 @@ const InfiniteCanvas = () => {
             }
             ctx.stroke();
         } else if (gridType === "dotted") {
-            ctx.fillStyle = "#c0c0c0";
+            ctx.fillStyle = canvasColors.dot;
             const dotRadius = 1.5 / scale;
 
             for (let x = startX; x <= endX; x += gridSize) {
@@ -120,7 +148,7 @@ const InfiniteCanvas = () => {
         }
 
         ctx.restore();
-    }, [gridType, offset, scale]);
+    }, [gridType, offset, scale, canvasColors]);
 
     // Update grid when relevant state changes
     useEffect(() => {
@@ -151,7 +179,7 @@ const InfiniteCanvas = () => {
                 ctx.lineTo(path[i].x, path[i].y);
             }
 
-            ctx.strokeStyle = "#000000";
+            ctx.strokeStyle = canvasColors.stroke;
             ctx.lineWidth = 2;
             ctx.lineCap = "round";
             ctx.lineJoin = "round";
@@ -167,7 +195,7 @@ const InfiniteCanvas = () => {
                 ctx.lineTo(currentPath[i].x, currentPath[i].y);
             }
 
-            ctx.strokeStyle = "#000000";
+            ctx.strokeStyle = canvasColors.stroke;
             ctx.lineWidth = 2;
             ctx.lineCap = "round";
             ctx.lineJoin = "round";
@@ -175,7 +203,7 @@ const InfiniteCanvas = () => {
         }
 
         ctx.restore();
-    }, [paths, currentPath, offset, scale]);
+    }, [paths, currentPath, offset, scale, canvasColors]);
 
     useEffect(() => {
         redraw();
@@ -370,30 +398,38 @@ const InfiniteCanvas = () => {
         }
     }, [selectedWidget, resizeHandle, handleMouseMove, handleMouseUp]);
 
-    // Resize canvas to fill window
+    // Resize canvas to fill its container (the shell content area)
     useEffect(() => {
         const canvas = canvasRef.current;
         const gridCanvas = gridCanvasRef.current;
+        const wrapper = wrapperRef.current;
         const resizeCanvas = () => {
-            canvas.width = window.innerWidth;
-            canvas.height = window.innerHeight;
-            gridCanvas.width = window.innerWidth;
-            gridCanvas.height = window.innerHeight;
+            const width = wrapper?.clientWidth || window.innerWidth;
+            const height = wrapper?.clientHeight || window.innerHeight;
+            canvas.width = width;
+            canvas.height = height;
+            gridCanvas.width = width;
+            gridCanvas.height = height;
             drawGrid();
             redraw();
         };
 
         resizeCanvas();
         window.addEventListener("resize", resizeCanvas);
-        return () => window.removeEventListener("resize", resizeCanvas);
+        const observer = new ResizeObserver(resizeCanvas);
+        if (wrapper) observer.observe(wrapper);
+        return () => {
+            window.removeEventListener("resize", resizeCanvas);
+            observer.disconnect();
+        };
     }, [drawGrid, redraw]);
 
     return (
-        <div className="canvas-wrapper">
+        <div className="canvas-wrapper" ref={wrapperRef}>
             <div
                 style={{
-                    width: "100vw",
-                    height: "100vh",
+                    width: "100%",
+                    height: "100%",
                     overflow: "hidden",
                     margin: 0,
                     padding: 0,
@@ -506,13 +542,13 @@ const InfiniteCanvas = () => {
                                     top: screenY,
                                     width: screenWidth,
                                     height: screenHeight,
-                                    background: "white",
+                                    background: "var(--surface)",
                                     border:
                                         selectedWidget === index
-                                            ? "3px solid #007bff"
-                                            : "2px solid #333",
+                                            ? "3px solid var(--accent)"
+                                            : "2px solid var(--border)",
                                     borderRadius: "12px",
-                                    boxShadow: "0 4px 8px rgba(0,0,0,0.2)",
+                                    boxShadow: "var(--shadow-md)",
                                     display: "flex",
                                     flexDirection: "column",
                                     alignItems: "center",
@@ -566,7 +602,7 @@ const InfiniteCanvas = () => {
                                                             screenHeight,
                                                         ) * 0.15,
                                                     borderRadius: "50%",
-                                                    background: "#333",
+                                                    background: "var(--text)",
                                                 }}
                                             />
                                         ),
@@ -588,8 +624,8 @@ const InfiniteCanvas = () => {
                                                 screenWidth,
                                                 screenHeight,
                                             ) * 0.12,
-                                        background: "#007bff",
-                                        color: "white",
+                                        background: "var(--accent)",
+                                        color: "var(--accent-contrast)",
                                         border: "none",
                                         borderRadius: "6px",
                                         cursor: "pointer",
@@ -669,8 +705,9 @@ const InfiniteCanvas = () => {
                                                         position: "absolute",
                                                         width: 8,
                                                         height: 8,
-                                                        background: "#007bff",
-                                                        border: "1px solid white",
+                                                        background:
+                                                            "var(--accent)",
+                                                        border: "1px solid var(--surface)",
                                                         borderRadius: "50%",
                                                         pointerEvents: "none",
                                                         ...positions[handle],
@@ -688,14 +725,17 @@ const InfiniteCanvas = () => {
 
                 <div
                     style={{
-                        position: "fixed",
+                        position: "absolute",
                         top: 10,
                         left: 10,
-                        background: "rgba(255, 255, 255, 0.8)",
+                        background: "var(--surface)",
+                        border: "1px solid var(--border)",
+                        color: "var(--text)",
                         padding: "10px",
                         borderRadius: "5px",
                         fontSize: "12px",
                         fontFamily: "monospace",
+                        zIndex: 1000,
                     }}
                 >
                     <div>Zoom: {(scale * 100).toFixed(0)}%</div>
@@ -707,18 +747,18 @@ const InfiniteCanvas = () => {
                 {/* Bottom toolbar */}
                 <div
                     style={{
-                        position: "fixed",
+                        position: "absolute",
                         bottom: 0,
                         left: 0,
                         right: 0,
-                        background: "rgba(255, 255, 255, 0.95)",
-                        borderTop: "1px solid #ddd",
+                        background: "var(--surface)",
+                        borderTop: "1px solid var(--border)",
                         padding: "12px 20px",
                         display: "flex",
                         gap: "10px",
                         alignItems: "center",
                         justifyContent: "center",
-                        boxShadow: "0 -2px 10px rgba(0,0,0,0.1)",
+                        boxShadow: "var(--shadow-md)",
                         zIndex: 1000,
                     }}
                 >
@@ -727,8 +767,13 @@ const InfiniteCanvas = () => {
                         style={{
                             padding: "8px 16px",
                             background:
-                                gridType === "lined" ? "#007bff" : "#f0f0f0",
-                            color: gridType === "lined" ? "white" : "#333",
+                                gridType === "lined"
+                                    ? "var(--accent)"
+                                    : "var(--surface-2)",
+                            color:
+                                gridType === "lined"
+                                    ? "var(--accent-contrast)"
+                                    : "var(--text)",
                             border: "none",
                             borderRadius: "4px",
                             cursor: "pointer",
@@ -738,12 +783,12 @@ const InfiniteCanvas = () => {
                         }}
                         onMouseEnter={(e) => {
                             if (gridType !== "lined") {
-                                e.target.style.background = "#e0e0e0";
+                                e.target.style.background = "var(--border)";
                             }
                         }}
                         onMouseLeave={(e) => {
                             if (gridType !== "lined") {
-                                e.target.style.background = "#f0f0f0";
+                                e.target.style.background = "var(--surface-2)";
                             }
                         }}
                     >
@@ -755,8 +800,13 @@ const InfiniteCanvas = () => {
                         style={{
                             padding: "8px 16px",
                             background:
-                                gridType === "dotted" ? "#007bff" : "#f0f0f0",
-                            color: gridType === "dotted" ? "white" : "#333",
+                                gridType === "dotted"
+                                    ? "var(--accent)"
+                                    : "var(--surface-2)",
+                            color:
+                                gridType === "dotted"
+                                    ? "var(--accent-contrast)"
+                                    : "var(--text)",
                             border: "none",
                             borderRadius: "4px",
                             cursor: "pointer",
@@ -767,12 +817,12 @@ const InfiniteCanvas = () => {
                         }}
                         onMouseEnter={(e) => {
                             if (gridType !== "dotted") {
-                                e.target.style.background = "#e0e0e0";
+                                e.target.style.background = "var(--border)";
                             }
                         }}
                         onMouseLeave={(e) => {
                             if (gridType !== "dotted") {
-                                e.target.style.background = "#f0f0f0";
+                                e.target.style.background = "var(--surface-2)";
                             }
                         }}
                     >
@@ -784,8 +834,13 @@ const InfiniteCanvas = () => {
                         style={{
                             padding: "8px 16px",
                             background:
-                                gridType === "none" ? "#007bff" : "#f0f0f0",
-                            color: gridType === "none" ? "white" : "#333",
+                                gridType === "none"
+                                    ? "var(--accent)"
+                                    : "var(--surface-2)",
+                            color:
+                                gridType === "none"
+                                    ? "var(--accent-contrast)"
+                                    : "var(--text)",
                             border: "none",
                             borderRadius: "4px",
                             cursor: "pointer",
@@ -795,12 +850,12 @@ const InfiniteCanvas = () => {
                         }}
                         onMouseEnter={(e) => {
                             if (gridType !== "none") {
-                                e.target.style.background = "#e0e0e0";
+                                e.target.style.background = "var(--border)";
                             }
                         }}
                         onMouseLeave={(e) => {
                             if (gridType !== "none") {
-                                e.target.style.background = "#f0f0f0";
+                                e.target.style.background = "var(--surface-2)";
                             }
                         }}
                     >
@@ -811,7 +866,7 @@ const InfiniteCanvas = () => {
                         style={{
                             width: "1px",
                             height: "30px",
-                            background: "#ccc",
+                            background: "var(--border)",
                             margin: "0 5px",
                         }}
                     />
@@ -820,8 +875,8 @@ const InfiniteCanvas = () => {
                         onClick={handleClearCanvas}
                         style={{
                             padding: "8px 16px",
-                            background: "#dc3545",
-                            color: "white",
+                            background: "var(--danger)",
+                            color: "#fff",
                             border: "none",
                             borderRadius: "4px",
                             cursor: "pointer",
@@ -830,10 +885,10 @@ const InfiniteCanvas = () => {
                             transition: "all 0.2s",
                         }}
                         onMouseEnter={(e) => {
-                            e.target.style.background = "#c82333";
+                            e.target.style.opacity = "0.85";
                         }}
                         onMouseLeave={(e) => {
-                            e.target.style.background = "#dc3545";
+                            e.target.style.opacity = "1";
                         }}
                     >
                         Clear Canvas
@@ -843,8 +898,8 @@ const InfiniteCanvas = () => {
                         onClick={handleResetViewport}
                         style={{
                             padding: "8px 16px",
-                            background: "#28a745",
-                            color: "white",
+                            background: "var(--success)",
+                            color: "#fff",
                             border: "none",
                             borderRadius: "4px",
                             cursor: "pointer",
@@ -853,10 +908,10 @@ const InfiniteCanvas = () => {
                             transition: "all 0.2s",
                         }}
                         onMouseEnter={(e) => {
-                            e.target.style.background = "#218838";
+                            e.target.style.background = "var(--success-hover)";
                         }}
                         onMouseLeave={(e) => {
-                            e.target.style.background = "#28a745";
+                            e.target.style.background = "var(--success)";
                         }}
                     >
                         Reset Viewport
@@ -866,7 +921,7 @@ const InfiniteCanvas = () => {
                         style={{
                             width: "1px",
                             height: "30px",
-                            background: "#ccc",
+                            background: "var(--border)",
                             margin: "0 5px",
                         }}
                     />
@@ -875,8 +930,12 @@ const InfiniteCanvas = () => {
                         onClick={() => setShowWidgetMenu(!showWidgetMenu)}
                         style={{
                             padding: "8px 16px",
-                            background: showWidgetMenu ? "#6f42c1" : "#6c757d",
-                            color: "white",
+                            background: showWidgetMenu
+                                ? "var(--accent)"
+                                : "var(--surface-2)",
+                            color: showWidgetMenu
+                                ? "var(--accent-contrast)"
+                                : "var(--text)",
                             border: "none",
                             borderRadius: "4px",
                             cursor: "pointer",
@@ -886,13 +945,13 @@ const InfiniteCanvas = () => {
                         }}
                         onMouseEnter={(e) => {
                             e.target.style.background = showWidgetMenu
-                                ? "#5a32a3"
-                                : "#5a6268";
+                                ? "var(--accent-hover)"
+                                : "var(--border)";
                         }}
                         onMouseLeave={(e) => {
                             e.target.style.background = showWidgetMenu
-                                ? "#6f42c1"
-                                : "#6c757d";
+                                ? "var(--accent)"
+                                : "var(--surface-2)";
                         }}
                     >
                         Widgets {showWidgetMenu ? "▼" : "▲"}
@@ -903,15 +962,15 @@ const InfiniteCanvas = () => {
                 {showWidgetMenu && (
                     <div
                         style={{
-                            position: "fixed",
+                            position: "absolute",
                             bottom: 60,
                             left: "50%",
                             transform: "translateX(-50%)",
-                            background: "white",
-                            border: "1px solid #ddd",
+                            background: "var(--surface)",
+                            border: "1px solid var(--border)",
                             borderRadius: "8px",
                             padding: "16px",
-                            boxShadow: "0 4px 12px rgba(0,0,0,0.15)",
+                            boxShadow: "var(--shadow-lg)",
                             zIndex: 1001,
                             minWidth: "200px",
                         }}
@@ -920,7 +979,7 @@ const InfiniteCanvas = () => {
                             style={{
                                 margin: "0 0 12px 0",
                                 fontSize: "16px",
-                                color: "#333",
+                                color: "var(--text)",
                             }}
                         >
                             Add Widget
@@ -930,8 +989,8 @@ const InfiniteCanvas = () => {
                             style={{
                                 width: "100%",
                                 padding: "10px",
-                                background: "#007bff",
-                                color: "white",
+                                background: "var(--accent)",
+                                color: "var(--accent-contrast)",
                                 border: "none",
                                 borderRadius: "4px",
                                 cursor: "pointer",
@@ -939,10 +998,10 @@ const InfiniteCanvas = () => {
                                 marginBottom: "8px",
                             }}
                             onMouseEnter={(e) => {
-                                e.target.style.background = "#0056b3";
+                                e.target.style.background = "var(--accent-hover)";
                             }}
                             onMouseLeave={(e) => {
-                                e.target.style.background = "#007bff";
+                                e.target.style.background = "var(--accent)";
                             }}
                         >
                             🎲 Dice (1-6)

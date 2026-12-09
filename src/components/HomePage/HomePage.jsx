@@ -1,4 +1,7 @@
+import { Link } from "react-router-dom";
 import "./HomePage.css";
+import ToolIcon from "../AppShell/ToolIcon.jsx";
+import { TOOLS } from "../AppShell/tools.js";
 
 export default function HomePage({
     studentListKey,
@@ -6,33 +9,18 @@ export default function HomePage({
     studentListOptions,
 }) {
     return (
-        <div className="homepage-wrapper">
-            <div className="homepage-title">
-                Welcome to Miss Geyer's Classroom
-            </div>
-            <div className="homepage-desc">
-                Select a page above to get started!
-            </div>
-            <div style={{ marginTop: "2rem", textAlign: "center" }}>
-                <label
-                    htmlFor="student-list-select"
-                    style={{
-                        fontWeight: 500,
-                        fontSize: "1.1rem",
-                        marginRight: 8,
-                    }}
-                >
-                    Choose student list:
-                </label>
+        <div className="home-page">
+            <header className="home-hero">
+                <h2>Welcome to Miss Geyer&rsquo;s Classroom</h2>
+                <p>Pick a tool to get started.</p>
+            </header>
+
+            <div className="home-list-picker">
+                <label htmlFor="student-list-select">Student list</label>
                 <select
                     id="student-list-select"
                     value={studentListKey}
-                    onChange={(e) => setStudentListKey(e.target.value)}
-                    style={{
-                        fontSize: "1.1rem",
-                        padding: "0.3rem 1rem",
-                        borderRadius: 6,
-                    }}
+                    onChange={(event) => setStudentListKey(event.target.value)}
                 >
                     {studentListOptions.map((key) => (
                         <option value={key} key={key}>
@@ -40,6 +28,29 @@ export default function HomePage({
                         </option>
                     ))}
                 </select>
+            </div>
+
+            <div className="home-grid">
+                {TOOLS.map((tool) => (
+                    <Link key={tool.path} to={tool.path} className="home-card">
+                        <span className="home-card-icon">
+                            <ToolIcon name={tool.icon} size={22} />
+                        </span>
+                        <span className="home-card-body">
+                            <span className="home-card-title">
+                                {tool.label}
+                            </span>
+                            <span className="home-card-desc">
+                                {tool.description}
+                            </span>
+                        </span>
+                        <ToolIcon
+                            name="chevron"
+                            size={18}
+                            className="home-card-arrow"
+                        />
+                    </Link>
+                ))}
             </div>
         </div>
     );

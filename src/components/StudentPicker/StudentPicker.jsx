@@ -262,9 +262,6 @@ const StudentPicker = ({ studentList }) => {
 
                 <div
                     className={`student-picker-animation${animating ? " student-picker-animation-active" : ""}`}
-                    style={{
-                        "--student-picker-animation-height": `${count * 44}px`,
-                    }}
                 >
                     {animating ? (
                         <div
@@ -318,42 +315,36 @@ const StudentPicker = ({ studentList }) => {
                         {usedOpen ? "▼" : "▲"}
                     </span>
                 </div>
-                <div className="student-picker-used-body">
-                    {used.length === 0 && (
-                        <div className="student-picker-used-empty">None</div>
-                    )}
-                    <div
-                        style={{
-                            display: "grid",
-                            gridTemplateColumns: "repeat(4, 1fr)",
-                            margin: "0 auto",
-                            maxWidth: "600px",
-                            gap: "4px",
-                        }}
-                    >
-                        {used.map((name) => (
-                            <div
-                                key={name}
-                                className="student-picker-used-name"
-                            >
-                                <span style={{ marginRight: "auto" }}>
-                                    {name}
-                                </span>
-                                <button
-                                    className="student-picker-remove-btn"
-                                    title="Allow this student to be picked again"
-                                    onClick={() =>
-                                        setUsed((prev) =>
-                                            prev.filter((n) => n !== name),
-                                        )
-                                    }
-                                >
-                                    ×
-                                </button>
+                {usedOpen && (
+                    <div className="student-picker-used-body">
+                        {used.length === 0 && (
+                            <div className="student-picker-used-empty">
+                                None
                             </div>
-                        ))}
+                        )}
+                        <div className="student-picker-used-list">
+                            {used.map((name) => (
+                                <div
+                                    key={name}
+                                    className="student-picker-used-name"
+                                >
+                                    <span>{name}</span>
+                                    <button
+                                        className="student-picker-remove-btn"
+                                        title="Allow this student to be picked again"
+                                        onClick={() =>
+                                            setUsed((prev) =>
+                                                prev.filter((n) => n !== name),
+                                            )
+                                        }
+                                    >
+                                        ×
+                                    </button>
+                                </div>
+                            ))}
+                        </div>
                     </div>
-                </div>
+                )}
             </div>
         </div>
     );

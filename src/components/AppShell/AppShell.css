@@ -1,0 +1,287 @@
+.app-shell {
+    display: grid;
+    grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
+    width: 100%;
+    height: 100%;
+    background: var(--bg);
+    transition: grid-template-columns 0.18s ease;
+}
+
+.app-shell.sidebar-collapsed {
+    grid-template-columns: var(--sidebar-collapsed-width) minmax(0, 1fr);
+}
+
+/* ---------- Sidebar ---------- */
+
+.app-sidebar {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+}
+
+.app-sidebar-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: var(--header-height);
+    padding: 0 14px;
+    border-bottom: 1px solid var(--border);
+    flex: none;
+}
+
+.app-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    color: var(--text);
+    text-decoration: none;
+}
+
+.app-brand-mark {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: var(--accent);
+    color: var(--accent-contrast);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+}
+
+.app-brand-text {
+    display: flex;
+    flex-direction: column;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.15;
+    white-space: nowrap;
+}
+
+.app-brand-text small {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-muted);
+}
+
+.app-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 12px 10px;
+}
+
+.app-nav-heading {
+    margin: 12px 8px 4px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+}
+
+.app-nav-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 9px 10px;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 14px;
+    font-weight: 500;
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+        background 0.15s ease,
+        color 0.15s ease;
+}
+
+.app-nav-item svg {
+    flex: none;
+}
+
+.app-nav-item:hover {
+    background: var(--surface-2);
+    color: var(--text);
+}
+
+.app-nav-item.active {
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-weight: 600;
+}
+
+.app-nav-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.app-sidebar-foot {
+    flex: none;
+    padding: 10px;
+    border-top: 1px solid var(--border);
+}
+
+.app-collapse-btn svg {
+    transition: transform 0.18s ease;
+}
+
+.app-shell.sidebar-collapsed .app-collapse-btn svg {
+    transform: rotate(180deg);
+}
+
+/* Collapsed rail: icons only, labels hidden */
+
+.app-shell.sidebar-collapsed .app-brand-text,
+.app-shell.sidebar-collapsed .app-nav-label,
+.app-shell.sidebar-collapsed .app-nav-heading {
+    display: none;
+}
+
+.app-shell.sidebar-collapsed .app-sidebar-head,
+.app-shell.sidebar-collapsed .app-nav-item {
+    justify-content: center;
+}
+
+.app-shell.sidebar-collapsed .app-nav-item {
+    padding: 10px;
+}
+
+/* ---------- Main column ---------- */
+
+.app-main {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+}
+
+.app-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex: none;
+    height: var(--header-height);
+    padding: 0 18px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+}
+
+.app-header-title {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.app-icon-btn {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 38px;
+    height: 38px;
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition:
+        background 0.15s ease,
+        color 0.15s ease;
+}
+
+.app-icon-btn:hover {
+    background: var(--surface-2);
+    color: var(--text);
+}
+
+.app-content {
+    flex: 1;
+    min-height: 0;
+    min-width: 0;
+    overflow: auto;
+    position: relative;
+}
+
+
+/* ---------- Tablet / narrow layout ---------- */
+
+.app-drawer-open,
+.app-drawer-close,
+.app-scrim {
+    display: none;
+}
+
+@media (max-width: 1024px) {
+    .app-shell,
+    .app-shell.sidebar-collapsed {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .app-sidebar {
+        position: fixed;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        z-index: 60;
+        width: var(--sidebar-width);
+        transform: translateX(-100%);
+        transition: transform 0.2s ease;
+        box-shadow: var(--shadow-lg);
+    }
+
+    .app-shell.drawer-open .app-sidebar {
+        transform: translateX(0);
+    }
+
+    .app-shell.drawer-open .app-scrim {
+        display: block;
+        position: fixed;
+        inset: 0;
+        z-index: 50;
+        background: rgba(10, 12, 18, 0.45);
+    }
+
+    .app-drawer-open,
+    .app-drawer-close {
+        display: grid;
+    }
+
+    .app-collapse-btn {
+        display: none;
+    }
+
+    /* The drawer is always full width, so undo the collapsed-rail hiding. */
+    .app-shell.sidebar-collapsed .app-brand-text {
+        display: flex;
+    }
+
+    .app-shell.sidebar-collapsed .app-nav-label,
+    .app-shell.sidebar-collapsed .app-nav-heading {
+        display: block;
+    }
+
+    .app-shell.sidebar-collapsed .app-sidebar-head,
+    .app-shell.sidebar-collapsed .app-nav-item {
+        justify-content: flex-start;
+    }
+
+    .app-drawer-close {
+        margin-left: auto;
+    }
+}

@@ -1,0 +1,32 @@
+/* Bridges the older tool pages into the new shell.
+   The old chrome was a fixed top bar, so pages compensated with big top
+   margins and viewport-sized wrappers. Inside .app-content they should
+   simply fill the available space instead. */
+
+.app-content .onthebeat-wrapper,
+.app-content .end-screen {
+    height: 100%;
+}
+
+.app-content .student-picker-grid {
+    height: 100%;
+    width: 100%;
+    padding: 20px 24px 0;
+}
+
+.app-content .group-maker-container {
+    padding: 24px 24px 48px;
+}
+
+.app-content .countdown-timer-container {
+    padding: 24px 24px 48px;
+}
+
+
+/* The planner and Sound Trails pages were built as full standalone pages
+   with their own top padding for the old banner. */
+.app-content .teacher-planner-page,
+.app-content .sound-trails-page {
+    padding-top: 0;
+    height: 100%;
+}

@@ -2,7 +2,6 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    margin-top: 120px;
 }
 
 .countdown-timer-input-row {
@@ -25,27 +24,27 @@
     font-size: 1.2rem;
     padding: 0.4rem 1.5rem;
     border-radius: 8px;
-    border: none;
-    background: #eee;
-    color: #333;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
     cursor: pointer;
     transition: background 0.2s;
 }
 .countdown-timer-stop-btn:disabled,
 .countdown-timer-reset-btn:disabled,
 .countdown-timer-add-btn:disabled {
-    background: #ddd;
-    color: #aaa;
+    background: var(--surface-2);
+    color: var(--text-muted);
     cursor: not-allowed;
 }
 .countdown-timer-stop-btn:not(:disabled):hover {
-    background: #ffb3b3;
+    background: var(--danger-soft);
 }
 .countdown-timer-reset-btn:not(:disabled):hover {
-    background: #b3d1ff;
+    background: var(--accent-soft);
 }
 .countdown-timer-add-btn:not(:disabled):hover {
-    background: #b3ffb3;
+    background: var(--accent-soft);
 }
 
 .countdown-timer-input-group {
@@ -59,7 +58,9 @@
     width: 350px;
     text-align: center;
     border-radius: 8px;
-    border: 1px solid #aaa;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
     padding: 0.4rem 1rem;
     letter-spacing: 0.1em;
     margin-bottom: 0.2rem;
@@ -69,7 +70,7 @@
     display: flex;
     gap: 0.7rem;
     font-size: 1.1rem;
-    color: #888;
+    color: var(--text-muted);
     font-variant-numeric: tabular-nums;
     justify-content: center;
 }
@@ -79,13 +80,14 @@
     padding: 0.4rem 1.5rem;
     border-radius: 8px;
     border: none;
-    background: #646cff;
-    color: #fff;
+    background: var(--accent);
+    color: var(--accent-contrast);
     cursor: pointer;
     transition: background 0.2s;
 }
 .countdown-timer-start-btn:disabled {
-    background: #aaa;
+    background: var(--border);
+    color: var(--text-muted);
     cursor: not-allowed;
 }
 
@@ -96,7 +98,7 @@
 .countdown-timer-time {
     font-size: 120px;
     font-weight: 600;
-    color: #646cff;
+    color: var(--accent);
     font-variant-numeric: tabular-nums;
 }
 

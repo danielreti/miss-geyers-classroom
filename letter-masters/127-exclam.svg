@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+    xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+    width="1287" height="1353" viewBox="0 0 1287 1353" data-glyph="127">
+    <g inkscape:groupmode="layer" inkscape:label="Font">
+      <path id="ink" d="M400 732Q389 731 380 723Q371 715 372 700L427 193Q429 180 440 174Q451 168 463 168Q474 168 481.5 174Q489 180 488 193L433 700Q432 717 421.5 725Q411 733 400 732ZM382 951Q363 951 349.5 936Q336 921 334 904Q333 887 344.5 873Q356 859 375 859Q395 859 410 873Q425 887 426 904Q428 922 414.5 936.5Q401 951 382 951Z"/>
+    </g>
+    <g id="guides" inkscape:groupmode="layer" inkscape:label="Pen guides"/>
+  </svg>

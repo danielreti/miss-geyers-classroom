@@ -254,7 +254,7 @@ const CountdownTimer = () => {
                     key={key}
                     isPlaying={isPlaying}
                     duration={duration}
-                    colors={["#646cff", "#f6f6ff"]}
+                    colors={["var(--accent)", "var(--surface-2)"]}
                     size={550}
                     strokeWidth={20}
                     onComplete={() => {
