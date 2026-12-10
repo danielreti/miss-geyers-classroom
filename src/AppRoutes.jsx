@@ -9,13 +9,16 @@ import CountdownTimer from "./components/CountdownTimer/CountdownTimer";
 import Handwriting from "./components/Handwriting/Handwriting";
 import TeacherPlanner from "./components/TeacherPlanner/TeacherPlanner.jsx";
 import SoundTrails from "./components/SoundTrails/SoundTrails.jsx";
+import StudentLists from "./components/StudentLists/StudentLists.jsx";
+import Feedback from "./components/Feedback/Feedback.jsx";
+import About from "./components/About/About.jsx";
+import Changelog from "./components/Changelog/Changelog.jsx";
+import { useStudentLists } from "./components/StudentLists/studentLists-context.js";
+import AccountPage from "./auth/AccountPage.jsx";
 
-export default function AppRoutes({
-    studentListKey,
-    setStudentListKey,
-    studentList,
-    studentListOptions,
-}) {
+export default function AppRoutes() {
+    const { lists, listNames, selectedKey, setSelectedKey } = useStudentLists();
+    const studentList = selectedKey ? (lists[selectedKey] ?? []) : [];
     return (
         <Routes>
             <Route path="/whiteboard" element={<InfiniteCanvas />} />
@@ -28,9 +31,9 @@ export default function AppRoutes({
                 path="/"
                 element={
                     <HomePage
-                        studentListKey={studentListKey}
-                        setStudentListKey={setStudentListKey}
-                        studentListOptions={studentListOptions}
+                        studentListKey={selectedKey}
+                        setStudentListKey={setSelectedKey}
+                        studentListOptions={listNames}
                     />
                 }
             />
@@ -42,6 +45,12 @@ export default function AppRoutes({
             <Route path="/handwriting" element={<Handwriting />} />
             <Route path="/planner" element={<TeacherPlanner />} />
             <Route path="/sound-trails" element={<SoundTrails />} />
+            <Route path="/students" element={<StudentLists />} />
+            <Route path="/feedback" element={<Feedback />} />
+            <Route path="/about" element={<About />} />
+            <Route path="/changelog" element={<Changelog />} />
+            <Route path="/account" element={<AccountPage />} />
         </Routes>
     );
 }
+

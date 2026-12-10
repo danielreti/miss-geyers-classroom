@@ -1,4 +1,7 @@
-// Student list shared by StudentPicker and GroupMaker
+// Default student lists, seeded on first run. Teachers create, rename and
+// delete their own lists on the Student Lists page — those live in
+// localStorage and sync to their account, so this file is only the starting
+// point for a fresh install.
 const STUDENT_LISTS = {
     "Sugar Gliders": [
         "Hallie",

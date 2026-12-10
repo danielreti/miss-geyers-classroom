@@ -1,5 +1,7 @@
 /* eslint-disable no-unused-vars, no-empty */
-export function initTeacherPlanner(root){
+export function initTeacherPlanner(root, options = {}){
+const loadDoc=options.load??((key)=>localStorage.getItem(key));
+const saveDoc=options.save??((key,value)=>localStorage.setItem(key,value));
 const K='gg-planner-v1',DAYS=['Mon','Tue','Wed','Thu','Fri'],MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
@@ -44,13 +46,13 @@ function seed(){
    {id:uid(),t:'Upload everything to SB',w:'G',day:null,done:false,u:''}];
   return S;
 }
-let S;try{S=JSON.parse(localStorage.getItem(K))}catch(e){}
+let S;try{S=JSON.parse(loadDoc(K))}catch(e){}
 if(!S||!S.slots)S=seed();
 if(!S.v||S.v<2){S.v=2;S.duties=S.duties||{};for(const s of S.slots)if(['rc','l1','l2'].includes(s.id))s.k='duty';
   if(!S.slots.some(s=>s.id==='bs'))S.slots.push({id:'bs',s:'08:45',e:'09:15',k:'duty',l:'Before school',d:''})}
 if(S.v<3){S.v=3;S.subjects=S.subjects.filter(x=>x.n!=='TRP');S.links=S.links.filter(x=>x.s!=='TRP')}
 let tmr;const saved=root.querySelector('#saved');
-function save(){try{localStorage.setItem(K,JSON.stringify(S));saved.textContent='Saved'}catch(e){saved.textContent='Not saved (storage off)'}clearTimeout(tmr);tmr=setTimeout(()=>saved.textContent='',1500)}
+function save(){try{saveDoc(K,JSON.stringify(S));saved.textContent='Saved'}catch(e){saved.textContent='Not saved (storage off)'}clearTimeout(tmr);tmr=setTimeout(()=>saved.textContent='',1500)}
 
 const now0=new Date();
 let cur=monday(now0.getDay()===0||now0.getDay()===6?addDays(now0,2):now0);

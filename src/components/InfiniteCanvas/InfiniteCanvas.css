@@ -1,7 +1,435 @@
-.canvas-wrapper {
-    position: relative;
-    width: 100%;
-    height: 100%;
+/* The whiteboard fills the shell's content area and draws everything on one
+   canvas; the bars below are floating overlays on top of it. */
+
+.whiteboard {
+    position: absolute;
+    inset: 0;
     overflow: hidden;
     background: var(--canvas-bg);
+    user-select: none;
+}
+
+.whiteboard-canvas {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    touch-action: none;
+    cursor: crosshair;
+}
+
+.whiteboard-canvas.tool-select {
+    cursor: default;
+}
+
+.whiteboard-canvas.tool-hand {
+    cursor: grab;
+}
+
+.whiteboard-canvas.panning {
+    cursor: grabbing;
+}
+
+.whiteboard-canvas.tool-eraser {
+    cursor: none;
+}
+
+/* ---------- Canvas tabs ---------- */
+
+.whiteboard-tabs {
+    position: absolute;
+    top: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    max-width: calc(100% - 24px);
+    padding: 5px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--surface);
+    box-shadow: var(--shadow-md);
+}
+
+.whiteboard-tab-list {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    overflow-x: auto;
+    scrollbar-width: thin;
+}
+
+.whiteboard-tab {
+    display: inline-flex;
+    align-items: center;
+    border-radius: 999px;
+    background: transparent;
+}
+
+.whiteboard-tab.active {
+    background: var(--accent);
+    color: var(--accent-contrast);
+}
+
+.whiteboard-tab-name {
+    max-width: 180px;
+    overflow: hidden;
+    padding: 6px 4px 6px 13px;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.whiteboard-tab.active .whiteboard-tab-name {
+    color: inherit;
+}
+
+.whiteboard-tab-close {
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    margin-right: 6px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: inherit;
+    opacity: 0.55;
+    cursor: pointer;
+}
+
+.whiteboard-tab-close:hover {
+    opacity: 1;
+    background: rgba(0, 0, 0, 0.14);
+}
+
+.whiteboard-tab-rename {
+    width: 120px;
+    margin: 0 6px;
+    padding: 4px 10px;
+    border: 1px solid var(--accent);
+    border-radius: 999px;
+    outline: none;
+    background: var(--surface);
+    color: var(--text);
+    font-size: 13px;
+}
+
+.whiteboard-tab-add {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 30px;
+    height: 30px;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--text-muted);
+    cursor: pointer;
+}
+
+.whiteboard-tab-add:hover {
+    background: var(--surface-2);
+    color: var(--text);
+}
+
+/* ---------- Toolbar ---------- */
+
+.whiteboard-toolbar {
+    position: absolute;
+    bottom: 14px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    max-width: calc(100% - 20px);
+    overflow-x: auto;
+    padding: 6px;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: var(--surface);
+    box-shadow: var(--shadow-md);
+    scrollbar-width: thin;
+}
+
+.whiteboard-btn {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    border: 0;
+    border-radius: 9px;
+    background: transparent;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition:
+        background 0.15s ease,
+        color 0.15s ease;
+}
+
+.whiteboard-btn:hover {
+    background: var(--surface-2);
+    color: var(--text);
+}
+
+.whiteboard-btn.active {
+    background: var(--accent-soft);
+    color: var(--accent);
+}
+
+.whiteboard-btn.danger:hover {
+    background: var(--danger-soft);
+    color: var(--danger);
+}
+
+.whiteboard-btn:disabled {
+    opacity: 0.35;
+    cursor: default;
+}
+
+.whiteboard-btn:disabled:hover {
+    background: transparent;
+    color: var(--text-muted);
+}
+
+.whiteboard-btn:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+}
+
+/* Pen size slider + live preview dot */
+
+.whiteboard-slider-wrap {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 8px;
+    padding: 0 8px;
+}
+
+.whiteboard-slider {
+    width: 96px;
+    accent-color: var(--accent);
+    cursor: pointer;
+}
+
+.whiteboard-pen-preview {
+    display: block;
+    flex: none;
+    border: 1px solid var(--border);
+    border-radius: 50%;
+}
+
+.whiteboard-divider {
+    flex: none;
+    width: 1px;
+    height: 24px;
+    margin: 0 4px;
+    background: var(--border);
+}
+
+/* Grid-style segmented control */
+
+.whiteboard-segments {
+    display: flex;
+    flex: none;
+    gap: 2px;
+    padding: 2px;
+    border-radius: 9px;
+    background: var(--surface-2);
+}
+
+.whiteboard-segment {
+    padding: 6px 10px;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 12.5px;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.whiteboard-segment:hover {
+    color: var(--text);
+}
+
+.whiteboard-segment.active {
+    background: var(--surface);
+    color: var(--accent);
+    box-shadow: var(--shadow-sm);
+}
+
+.whiteboard-zoom-input {
+    width: 58px;
+    flex: none;
+    padding: 6px 4px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    outline: none;
+    background: transparent;
+    color: var(--text-muted);
+    font: inherit;
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+}
+
+.whiteboard-zoom-input:hover {
+    background: var(--surface-2);
+}
+
+.whiteboard-zoom-input:focus {
+    border-color: var(--accent);
+    background: var(--surface);
+    color: var(--text);
+}
+
+/* Pen colour button — opens the picker popover */
+
+.whiteboard-colour-btn {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    border: 0;
+    border-radius: 9px;
+    background: transparent;
+    cursor: pointer;
+}
+
+.whiteboard-colour-btn:hover,
+.whiteboard-colour-btn.active {
+    background: var(--surface-2);
+}
+
+.whiteboard-colour-btn span {
+    width: 22px;
+    height: 22px;
+    border: 2px solid var(--border);
+    border-radius: 50%;
+}
+
+.whiteboard-colour-btn.active span {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px var(--accent-soft);
+}
+
+/* Widget menu */
+
+.whiteboard-popover {
+    position: absolute;
+    right: 16px;
+    bottom: 74px;
+    z-index: 21;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 215px;
+    padding: 8px;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: var(--surface);
+    box-shadow: var(--shadow-lg);
+}
+
+.whiteboard-popover-title {
+    margin: 2px 6px 6px;
+    color: var(--text-muted);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.whiteboard-popover-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 10px;
+    border: 0;
+    border-radius: 9px;
+    background: transparent;
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 500;
+    text-align: left;
+    cursor: pointer;
+}
+
+.whiteboard-popover-item:hover {
+    background: var(--surface-2);
+}
+
+.whiteboard-popover-icon {
+    display: grid;
+    place-items: center;
+    color: var(--accent);
+}
+
+/* ---------- Selection bar ---------- */
+
+.whiteboard-selection-bar {
+    position: absolute;
+    top: 64px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 19;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 8px 6px 14px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--surface);
+    box-shadow: var(--shadow-md);
+    color: var(--text);
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+.whiteboard-selection-bar .whiteboard-btn {
+    width: 32px;
+    height: 32px;
+}
+
+/* ---------- Empty-state hint ---------- */
+
+.whiteboard-hint {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 5;
+    margin: 0;
+    color: var(--text-muted);
+    opacity: 0.8;
+    font-size: 14px;
+    text-align: center;
+    pointer-events: none;
+}
+
+@media (max-width: 720px) {
+    .whiteboard-tab-name {
+        max-width: 96px;
+    }
+
+    .whiteboard-zoom-input {
+        display: none;
+    }
 }

@@ -1,9 +1,10 @@
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import "./AppShell.css";
 import "./legacy-layout.css";
 import ToolIcon from "./ToolIcon.jsx";
-import { TOOLS, HOME_PATH, toolForPath } from "./tools.js";
+import { TOOL_GROUPS, HOME_PATH, toolForPath } from "./tools.js";
+import { useAuth } from "../../auth/auth-context.js";
 
 const THEME_KEY = "gg-theme";
 const SIDEBAR_KEY = "gg-sidebar-collapsed";
@@ -31,6 +32,19 @@ export default function AppShell({ children }) {
         }
     });
     const [drawerOpen, setDrawerOpen] = useState(false);
+    const [accountOpen, setAccountOpen] = useState(false);
+    const accountRef = useRef(null);
+    const { user, signOut } = useAuth();
+
+    useEffect(() => {
+        if (!accountOpen) return undefined;
+        const onPointerDown = (event) => {
+            if (accountRef.current?.contains(event.target)) return;
+            setAccountOpen(false);
+        };
+        window.addEventListener("pointerdown", onPointerDown);
+        return () => window.removeEventListener("pointerdown", onPointerDown);
+    }, [accountOpen]);
 
     useEffect(() => {
         const root = document.documentElement;
@@ -55,6 +69,7 @@ export default function AppShell({ children }) {
 
     useEffect(() => {
         setDrawerOpen(false);
+        setAccountOpen(false);
     }, [location.pathname]);
 
     const activeTool = toolForPath(location.pathname);
@@ -95,19 +110,27 @@ export default function AppShell({ children }) {
                         <ToolIcon name="home" />
                         <span className="app-nav-label">Home</span>
                     </Link>
-                    <p className="app-nav-heading">Tools</p>
-                    {TOOLS.map((tool) => (
-                        <Link
-                            key={tool.path}
-                            to={tool.path}
-                            className={`app-nav-item${
-                                location.pathname === tool.path ? " active" : ""
-                            }`}
-                            title={tool.label}
-                        >
-                            <ToolIcon name={tool.icon} />
-                            <span className="app-nav-label">{tool.label}</span>
-                        </Link>
+                    {TOOL_GROUPS.map((group) => (
+                        <Fragment key={group.id}>
+                            <p className="app-nav-heading">{group.label}</p>
+                            {group.tools.map((tool) => (
+                                <Link
+                                    key={tool.path}
+                                    to={tool.path}
+                                    className={`app-nav-item${
+                                        location.pathname === tool.path
+                                            ? " active"
+                                            : ""
+                                    }`}
+                                    title={tool.label}
+                                >
+                                    <ToolIcon name={tool.icon} />
+                                    <span className="app-nav-label">
+                                        {tool.label}
+                                    </span>
+                                </Link>
+                            ))}
+                        </Fragment>
                     ))}
                 </nav>
 
@@ -146,6 +169,77 @@ export default function AppShell({ children }) {
                     <h1 className="app-header-title">
                         {activeTool ? activeTool.label : "Home"}
                     </h1>
+                    <div className="app-account" ref={accountRef}>
+                        <button
+                            type="button"
+                            className="app-icon-btn"
+                            onClick={() =>
+                                setAccountOpen((value) => !value)
+                            }
+                            aria-expanded={accountOpen}
+                            aria-label="Account"
+                            title={
+                                user
+                                    ? `Signed in as ${user.username}`
+                                    : "Sign in to sync"
+                            }
+                        >
+                            {user ? (
+                                <span className="app-account-initial">
+                                    {user.username.slice(0, 1).toUpperCase()}
+                                </span>
+                            ) : (
+                                <ToolIcon name="picker" />
+                            )}
+                        </button>
+                        {accountOpen && (
+                            <div className="app-account-menu">
+                                {user ? (
+                                    <>
+                                        <p className="app-account-name">
+                                            Signed in as{" "}
+                                            <strong>{user.username}</strong>
+                                        </p>
+                                        <Link
+                                            to="/account"
+                                            className="app-account-item"
+                                            onClick={() =>
+                                                setAccountOpen(false)
+                                            }
+                                        >
+                                            Account settings
+                                        </Link>
+                                        <button
+                                            type="button"
+                                            className="app-account-item"
+                                            onClick={() => {
+                                                setAccountOpen(false);
+                                                signOut();
+                                            }}
+                                        >
+                                            Sign out
+                                        </button>
+                                    </>
+                                ) : (
+                                    <>
+                                        <p className="app-account-name">
+                                            Not signed in — data stays on this
+                                            device.
+                                        </p>
+                                        <Link
+                                            to="/account"
+                                            className="app-account-item"
+                                            onClick={() =>
+                                                setAccountOpen(false)
+                                            }
+                                        >
+                                            Sign in or create an account
+                                        </Link>
+                                    </>
+                                )}
+                            </div>
+                        )}
+                    </div>
                     <button
                         type="button"
                         className="app-icon-btn"

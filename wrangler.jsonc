@@ -1,0 +1,19 @@
+{
+    "$schema": "node_modules/wrangler/config-schema.json",
+    "name": "miss-geyers-classroom",
+    "main": "worker/index.js",
+    "compatibility_date": "2026-12-01",
+    "assets": {
+        "directory": "./dist/client",
+        "not_found_handling": "single-page-application",
+        "binding": "ASSETS",
+    },
+    "d1_databases": [
+        {
+            "binding": "DB",
+            "database_name": "miss-geyers-classroom",
+            "database_id": "e3bf04e2-d326-43fe-840b-797c0777261b",
+            "migrations_dir": "worker/migrations",
+        },
+    ],
+}

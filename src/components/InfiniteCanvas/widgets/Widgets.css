@@ -1,0 +1,407 @@
+/* Widgets sit in a transformed layer so they pan and zoom with the board.
+   The layer is click-through; only the widget cards themselves take events. */
+
+.whiteboard-widgets {
+    position: absolute;
+    inset: 0;
+    z-index: 15;
+    transform-origin: 0 0;
+    pointer-events: none;
+}
+
+.whiteboard-widget {
+    position: absolute;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: var(--surface);
+    box-shadow: var(--shadow-md);
+    pointer-events: auto;
+}
+
+.whiteboard-widget.editing {
+    border: 1.5px dashed var(--accent);
+    cursor: move;
+}
+
+.whiteboard-widget-content {
+    width: 100%;
+    height: 100%;
+    padding: 38px 14px 14px;
+    border-radius: inherit;
+    overflow: hidden;
+    /* Widgets size their contents from the box via cq units. */
+    container-type: size;
+}
+
+.whiteboard-widget.editing .whiteboard-widget-content {
+    pointer-events: none;
+    opacity: 0.85;
+}
+
+.whiteboard-widget-pencil,
+.whiteboard-widget-delete {
+    position: absolute;
+    top: 7px;
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    border: 0;
+    border-radius: 8px;
+    background: var(--surface-2);
+    color: var(--text-muted);
+    cursor: pointer;
+}
+
+.whiteboard-widget-pencil {
+    right: 7px;
+}
+
+.whiteboard-widget-delete {
+    right: 39px;
+    color: var(--danger);
+}
+
+.whiteboard-widget-pencil:hover,
+.whiteboard-widget-delete:hover {
+    background: var(--border);
+    color: var(--text);
+}
+
+.whiteboard-widget-pencil.active {
+    background: var(--accent);
+    color: var(--accent-contrast);
+}
+
+.whiteboard-widget-resize {
+    position: absolute;
+    right: -2px;
+    bottom: -2px;
+    width: 18px;
+    height: 18px;
+    border-radius: 6px 0 12px 0;
+    background: var(--accent);
+    cursor: nwse-resize;
+    touch-action: none;
+}
+
+/* ---------- Shared widget controls ---------- */
+
+.widget-btn {
+    padding: 5px 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface-2);
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.widget-btn:hover {
+    border-color: var(--accent);
+}
+
+.widget-btn:disabled {
+    opacity: 0.45;
+    cursor: default;
+}
+
+.widget-btn:disabled:hover {
+    border-color: var(--border);
+}
+
+.widget-btn.primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-contrast);
+}
+
+.widget-btn.primary:hover {
+    background: var(--accent-hover);
+}
+
+.widget-btn.active {
+    border-color: var(--accent);
+    color: var(--accent);
+}
+
+.widget-btn.icon {
+    width: 28px;
+    padding: 5px 0;
+    text-align: center;
+    font-size: 16px;
+    line-height: 1;
+}
+
+/* ---------- Dice ---------- */
+
+.widget-dice {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2.5cqh;
+    width: 100%;
+    height: 100%;
+}
+
+/* A square face that fits whichever box side is smaller, so it never
+   stretches; the buttons below stay a fixed, readable size. */
+.widget-die {
+    position: relative;
+    width: min(88cqw, 54cqh);
+    aspect-ratio: 1;
+    border: 2px solid var(--border);
+    border-radius: 20%;
+    background: var(--surface-2);
+}
+
+.widget-die.rolling {
+    animation: widget-die-shake 0.16s linear infinite;
+}
+
+@keyframes widget-die-shake {
+    0% {
+        transform: rotate(-4deg);
+    }
+    50% {
+        transform: rotate(4deg);
+    }
+    100% {
+        transform: rotate(-4deg);
+    }
+}
+
+.widget-die span {
+    position: absolute;
+    width: 17%;
+    height: 17%;
+    margin: -8.5% 0 0 -8.5%;
+    border-radius: 50%;
+    background: var(--text);
+}
+
+.widget-die-number {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    color: var(--text);
+    font-size: min(36cqw, 22cqh);
+    font-weight: 700;
+}
+
+.widget-dice-sides {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.widget-dice-sides-field {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: var(--text-muted);
+    font-size: 12px;
+}
+
+.widget-dice-sides-field input {
+    width: 46px;
+    padding: 4px 6px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface-2);
+    color: var(--text);
+    font: inherit;
+    font-size: 13px;
+    text-align: center;
+}
+
+/* ---------- Countdown ---------- */
+
+.widget-timer {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3cqh;
+    width: 100%;
+    height: 100%;
+}
+
+.widget-timer-display {
+    margin: 0;
+    color: var(--text);
+    font-size: min(24cqw, 26cqh);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.1;
+}
+
+/* Timer controls scale gently with the box but stay readable and sharp. */
+.widget-timer .widget-btn {
+    padding: 0.35em 0.75em;
+    font-size: clamp(11px, 4.5cqw, 15px);
+}
+
+.widget-timer-display.finished {
+    color: var(--danger);
+    animation: widget-timer-flash 1s ease-in-out infinite;
+}
+
+@keyframes widget-timer-flash {
+    0%,
+    100% {
+        opacity: 1;
+    }
+    50% {
+        opacity: 0.35;
+    }
+}
+
+.widget-timer-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+}
+
+.widget-time-input {
+    width: min(52px, 22cqw);
+    padding: 0.3em 0.5em;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface-2);
+    color: var(--text);
+    font: inherit;
+    font-size: clamp(11px, 4.5cqw, 15px);
+    text-align: center;
+}
+
+.widget-time-colon {
+    color: var(--text-muted);
+    font-weight: 600;
+}
+
+/* ---------- Days until ---------- */
+
+.widget-days {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1.5cqh;
+    width: 100%;
+    height: 100%;
+    text-align: center;
+}
+
+.widget-date {
+    padding: 0.4em 0.7em;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface-2);
+    color: var(--text);
+    font: inherit;
+    font-size: clamp(11px, 4.5cqw, 14px);
+}
+
+.widget-days-count {
+    margin: 0;
+    color: var(--accent);
+    font-size: min(13cqw, 24cqh);
+    font-weight: 600;
+    line-height: 1.15;
+}
+
+.widget-days-count.empty {
+    color: var(--text-muted);
+    font-size: clamp(12px, 5cqw, 16px);
+    font-weight: 500;
+}
+
+.widget-days-date {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: clamp(10px, 4cqw, 13px);
+}
+
+/* ---------- Calendar ---------- */
+
+.widget-calendar {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    width: 100%;
+    height: 100%;
+}
+
+.widget-calendar-head {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.widget-calendar-month {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    color: var(--text);
+    font-size: clamp(12px, 5.5cqw, 17px);
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.widget-calendar .widget-btn {
+    padding: 0.35em 0.6em;
+    font-size: clamp(11px, 4.2cqw, 14px);
+}
+
+.widget-calendar .widget-btn.icon {
+    width: clamp(22px, 8cqw, 30px);
+    padding: 0.35em 0;
+}
+
+.widget-calendar-week,
+.widget-calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 2px;
+}
+
+.widget-calendar-week span {
+    color: var(--text-muted);
+    font-size: clamp(9px, 3.4cqw, 12px);
+    font-weight: 600;
+    text-align: center;
+    text-transform: uppercase;
+}
+
+.widget-calendar-grid {
+    flex: 1;
+    grid-auto-rows: 1fr;
+}
+
+.widget-calendar-day {
+    display: grid;
+    place-items: center;
+    border-radius: 8px;
+    color: var(--text);
+    font-size: clamp(10px, 4.4cqw, 14px);
+    font-variant-numeric: tabular-nums;
+}
+
+.widget-calendar-day.blank {
+    visibility: hidden;
+}
+
+.widget-calendar-day.today {
+    background: var(--accent);
+    color: var(--accent-contrast);
+    font-weight: 600;
+}

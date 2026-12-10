@@ -1,45 +1,94 @@
-import { useEffect, useId, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { glyphFor, GLYPHS, TRACED_GLYPHS } from "./masters";
+import { VIEWBOX_HEIGHT } from "./parseMaster";
+import { SPACE_RATIO, wrapIntoLines } from "./Handwriting.logic.js";
 import "./Handwriting.css";
 
-// A traced glyph draws its ink out along its pen guides. Each guide is a dash
-// pattern of one dash plus one gap spanning the path's whole length
-// (pathLength="1"), so animating stroke-dashoffset from 1 to 0 reveals the ink
-// in step with the pen. A soft round blur is composited over the hard reveal so
-// the leading edge of the ink is the same width as the pen stroke, which keeps
-// joins looking rounded while the strokes are still drawing.
-const STROKE_DURATION = 0.55;
-const STROKE_OVERLAP = 0.9;
-const BLUR_GAIN = 1.45;
-const SOFT_BLUR = 24;
+// A traced glyph is drawn as its pen strokes, one at a time: each guide is a
+// stroke whose dash is exactly as long as the path, so animating
+// stroke-dashoffset draws that stroke and leaves every later stroke hidden.
+// Speed is a constant centre-line length per second: a long stroke takes longer
+// than a short one, and the next stroke waits until the current one finishes.
+// Round caps make the leading edge read as the pen tip, so a stroke looks like
+// it is being written rather than revealed. Glyphs whose guides have not been
+// traced yet show their ink outline statically instead.
+const PEN_SPEED = 1000;
+const STROKE_GAP = 0.07;
+// Slack that keeps a parked dash, and its caps, clear of the path it belongs
+// to rather than merely touching its ends.
+const CAP_SLACK = 8;
 
 const LETTER_DURATION = 650;
 const SPACE_DURATION = 180;
 
 const strokeCount = (character) => glyphFor(character)?.strokes.length ?? 0;
 
+// Every glyph SVG is drawn at the board height and keeps its viewBox aspect,
+// so its width is the board height scaled by that aspect. Characters with no
+// master fall back to the print font, whose width is estimated generously -
+// wrapping a little early beats letting a letter overflow the board.
+const PRINT_FALLBACK_RATIO = 0.55;
+
+const characterWidth = (character, boardHeight) => {
+    if (character === " ") return boardHeight * SPACE_RATIO;
+    const glyph = glyphFor(character);
+    if (glyph) return (boardHeight * glyph.width) / VIEWBOX_HEIGHT;
+    return boardHeight * PRINT_FALLBACK_RATIO;
+};
+
+// A round cap is drawn half a stroke-width beyond each end of the dash, and the
+// dash pattern repeats along the path. An undrawn stroke is therefore parked a
+// dash-plus-a-cap past the end of its path, which is the only offset that keeps
+// the whole dash - and both of its caps - off the path. The gap is made longer
+// than the dash for the same reason: with a gap of exactly one dash length the
+// next dash in the pattern would start a cap's width before the path's end and
+// stamp a round blob there. Ending at zero offset shows the finished stroke,
+// caps included, and the extra travel keeps the pen at a constant speed.
+const strokeTiming = (stroke) => {
+    const length = stroke.length > 0 ? stroke.length : 0;
+    const from = length + stroke.width / 2 + CAP_SLACK;
+    return {
+        from,
+        to: 0,
+        // A dash one path long, then a gap long enough that the pattern never
+        // wraps back onto the path while the stroke is parked.
+        gap: length + stroke.width + CAP_SLACK * 2,
+        duration: from / PEN_SPEED,
+    };
+};
+
+const strokePlan = (strokes) => {
+    const plan = [];
+    let start = 0;
+    strokes.forEach((stroke, index) => {
+        const timing = strokeTiming(stroke);
+        plan.push({ ...timing, delay: start });
+        start += timing.duration;
+        if (index < strokes.length - 1) start += STROKE_GAP;
+    });
+    return plan;
+};
+
 const letterDuration = (character) => {
-    const count = strokeCount(character);
-    if (!count) return LETTER_DURATION;
-    return (
-        Math.round(
-            (STROKE_DURATION * (count - 1) * STROKE_OVERLAP + STROKE_DURATION) *
-                1000,
-        ) + 250
-    );
+    const strokes = glyphFor(character)?.strokes ?? [];
+    if (!strokes.length) return LETTER_DURATION;
+    const plan = strokePlan(strokes);
+    const last = plan[plan.length - 1];
+    return Math.round((last.delay + last.duration) * 1000) + 80;
 };
 /** Characters the board can render, used to sanitise the word input. */
 const SUPPORTED_PATTERN = new RegExp(
     `[^${Array.from(GLYPHS.keys())
-        .map((character) => character.replace(/[\\\]^-]/g, (match) => `\\${match}`))
+        .map((character) =>
+            character.replace(/[\\\]^-]/g, (match) => `\\${match}`),
+        )
         .join("")} ]`,
     "g",
 );
 
-function PenGlyph({ glyph, instanceId, drawKey }) {
-    const maskId = `${instanceId}-mask`;
-    const filterId = `${instanceId}-pen`;
+function PenGlyph({ glyph, drawKey }) {
     const traced = glyph.strokes.length > 0;
+    const plan = strokePlan(glyph.strokes);
 
     return (
         <svg
@@ -48,72 +97,36 @@ function PenGlyph({ glyph, instanceId, drawKey }) {
             viewBox={glyph.viewBox}
             aria-hidden="true"
         >
-            <defs>
-                {traced && (
-                    <>
-                        <filter
-                            id={filterId}
-                            x="-25%"
-                            y="-25%"
-                            width="150%"
-                            height="150%"
-                            colorInterpolationFilters="sRGB"
-                        >
-                            <feGaussianBlur
-                                in="SourceGraphic"
-                                stdDeviation={SOFT_BLUR}
-                            />
-                            <feComponentTransfer>
-                                <feFuncA type="linear" slope={BLUR_GAIN} />
-                            </feComponentTransfer>
-                            <feComposite
-                                in2="SourceGraphic"
-                                operator="over"
-                            />
-                        </filter>
-                        <mask
-                            id={maskId}
-                            maskUnits="userSpaceOnUse"
-                            x={glyph.mask.x}
-                            y={glyph.mask.y}
-                            width={glyph.mask.width}
-                            height={glyph.mask.height}
-                        >
-                            <g filter={`url(#${filterId})`}>
-                                {glyph.strokes.map((stroke, strokeIndex) => (
-                                    <path
-                                        className="handwriting-pen-stroke"
-                                        d={stroke.d}
-                                        key={`${instanceId}-${strokeIndex}`}
-                                        fill="none"
-                                        stroke="#fff"
-                                        strokeWidth={stroke.width}
-                                        strokeLinecap="round"
-                                        strokeLinejoin="round"
-                                        pathLength="1"
-                                        strokeDasharray="1 1"
-                                        strokeDashoffset="1"
-                                        style={{
-                                            "--stroke-delay": `${(
-                                                strokeIndex *
-                                                STROKE_DURATION *
-                                                STROKE_OVERLAP
-                                            ).toFixed(3)}s`,
-                                            animationDuration: `${STROKE_DURATION}s`,
-                                        }}
-                                    />
-                                ))}
-                            </g>
-                        </mask>
-                    </>
-                )}
-            </defs>
             <g transform={glyph.transform}>
-                <path
-                    d={glyph.ink}
-                    fill="currentColor"
-                    mask={traced ? `url(#${maskId})` : undefined}
-                />
+                {traced ? (
+                    glyph.strokes.map((stroke, strokeIndex) => {
+                        const timing = plan[strokeIndex];
+                        const length = stroke.length;
+                        return (
+                            <path
+                                className="handwriting-pen-stroke"
+                                d={stroke.d}
+                                key={strokeIndex}
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth={stroke.width}
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                pathLength={length}
+                                strokeDasharray={`${length} ${timing.gap}`}
+                                strokeDashoffset={timing.from}
+                                style={{
+                                    "--stroke-from": timing.from,
+                                    "--stroke-to": timing.to,
+                                    "--stroke-delay": `${timing.delay.toFixed(3)}s`,
+                                    "--stroke-duration": `${timing.duration.toFixed(3)}s`,
+                                }}
+                            />
+                        );
+                    })
+                ) : (
+                    <path d={glyph.ink} fill="currentColor" />
+                )}
             </g>
         </svg>
     );
@@ -137,7 +150,6 @@ function Letter({
               : index === currentIndex
                 ? "drawing"
                 : "waiting";
-    const instanceId = useId().replace(/:/g, "");
     const drawKey = `${playbackKey}-${index}`;
 
     return (
@@ -149,11 +161,7 @@ function Letter({
             title={`Replay ${character}`}
         >
             {glyph ? (
-                <PenGlyph
-                    glyph={glyph}
-                    instanceId={instanceId}
-                    drawKey={drawKey}
-                />
+                <PenGlyph glyph={glyph} drawKey={drawKey} />
             ) : (
                 <span className="handwriting-glyph" key={drawKey}>
                     {character}
@@ -172,6 +180,45 @@ export default function Handwriting() {
     const [loop, setLoop] = useState(false);
     const [playbackKey, setPlaybackKey] = useState(0);
     const characters = useMemo(() => Array.from(displayWord), [displayWord]);
+    const boardRef = useRef(null);
+    const probeRef = useRef(null);
+    const [metrics, setMetrics] = useState({ height: 0, width: 0 });
+
+    // The board's rules and glyph size come from CSS (a clamp on the viewport),
+    // so measure them from a hidden probe instead of duplicating the formula.
+    useEffect(() => {
+        const update = () => {
+            const probe = probeRef.current;
+            if (!probe) return;
+            const next = {
+                height: probe.offsetHeight,
+                width: probe.clientWidth,
+            };
+            setMetrics((current) =>
+                current.height === next.height && current.width === next.width
+                    ? current
+                    : next,
+            );
+        };
+        update();
+        const observer = new ResizeObserver(update);
+        if (boardRef.current) observer.observe(boardRef.current);
+        if (probeRef.current) observer.observe(probeRef.current);
+        return () => observer.disconnect();
+    }, []);
+
+    // Words share a line while they fit; when they do not, the next word starts
+    // a new line of rules. One line is always kept so the rules stay visible.
+    const lines = useMemo(() => {
+        const items = characters.map((character, index) => ({
+            character,
+            index,
+            width: characterWidth(character, metrics.height),
+        }));
+        if (metrics.width <= 0) return [items];
+        const wrapped = wrapIntoLines(items, metrics.width);
+        return wrapped.length ? wrapped : [[]];
+    }, [characters, metrics]);
 
     useEffect(() => {
         if (!playing || characters.length === 0) return undefined;
@@ -211,7 +258,8 @@ export default function Handwriting() {
         () =>
             Array.from(new Set(Array.from(displayWord)))
                 .filter(
-                    (character) => character !== " " && strokeCount(character) === 0,
+                    (character) =>
+                        character !== " " && strokeCount(character) === 0,
                 )
                 .join(" "),
         [displayWord],
@@ -274,74 +322,82 @@ export default function Handwriting() {
                 <div
                     className="handwriting-board"
                     aria-label={`Writing practice: ${displayWord}`}
+                    ref={boardRef}
                 >
-                    <div className="guide-line guide-sky-top" />
-                    <div className="guide-line guide-sky" />
-                    <div className="guide-line guide-dirt" />
-                    <div className="guide-line guide-dirt-bottom" />
-                    <div className="letter-row">
-                        {characters.map((character, index) =>
-                            character === " " ? (
-                                <span
-                                    className="word-space"
-                                    key={`space-${index}`}
-                                    aria-hidden="true"
-                                >
-                                    &nbsp;
-                                </span>
-                            ) : (
-                                <Letter
-                                    key={`${character}-${index}`}
-                                    character={character}
-                                    index={index}
-                                    currentIndex={currentIndex}
-                                    replayIndex={replayIndex}
-                                    playbackKey={playbackKey}
-                                    playing={playing}
-                                    onReplay={() => replayLetter(index)}
-                                />
-                            ),
-                        )}
-                    </div>
+                    <div
+                        className="handwriting-probe"
+                        aria-hidden="true"
+                        ref={probeRef}
+                    />
+                    {lines.map((line, lineIndex) => (
+                        <div
+                            className="handwriting-line"
+                            key={`line-${lineIndex}`}
+                        >
+                            <div className="guide-line guide-sky-top" />
+                            <div className="guide-line guide-sky" />
+                            <div className="guide-line guide-dirt" />
+                            <div className="guide-line guide-dirt-bottom" />
+                            <div className="letter-row">
+                                {line.map((item) =>
+                                    item.character === " " ? (
+                                        <span
+                                            className="word-space"
+                                            key={`space-${item.index}`}
+                                            aria-hidden="true"
+                                        >
+                                            &nbsp;
+                                        </span>
+                                    ) : (
+                                        <Letter
+                                            key={`${item.character}-${item.index}`}
+                                            character={item.character}
+                                            index={item.index}
+                                            currentIndex={currentIndex}
+                                            replayIndex={replayIndex}
+                                            playbackKey={playbackKey}
+                                            playing={playing}
+                                            onReplay={() =>
+                                                replayLetter(item.index)
+                                            }
+                                        />
+                                    ),
+                                )}
+                            </div>
+                        </div>
+                    ))}
                 </div>
 
-                <p className="handwriting-status">
-                    {untraced
-                        ? `Not traced yet: ${untraced}. Those characters use the print font.`
-                        : `${TRACED_GLYPHS.size} of ${GLYPHS.size} glyphs traced with pen strokes.`}
-                </p>
-
-                {displayWord && (
-                    <footer className="handwriting-controls">
-                        <button
-                            className="control-button primary-control"
-                            type="button"
-                            onClick={() => setPlaying((value) => !value)}
-                            aria-label={
-                                playing ? "Pause animation" : "Play animation"
-                            }
-                        >
-                            {playing ? "Pause" : "Play"}
-                        </button>
-                        <button
-                            className="control-button"
-                            type="button"
-                            onClick={redraw}
-                        >
-                            Redraw
-                        </button>
-                        <label className="loop-toggle">
-                            <input
-                                type="checkbox"
-                                checked={loop}
-                                onChange={(event) =>
-                                    setLoop(event.target.checked)
-                                }
-                            />
-                            <span>Loop</span>
-                        </label>
-                    </footer>
-                )}
+                <footer
+                    className={`handwriting-controls${displayWord ? "" : " handwriting-controls-idle"}`}
+                    aria-hidden={displayWord ? undefined : "true"}
+                >
+                    <button
+                        className="control-button primary-control"
+                        type="button"
+                        onClick={() => setPlaying((value) => !value)}
+                        aria-label={
+                            playing ? "Pause animation" : "Play animation"
+                        }
+                    >
+                        {playing ? "Pause" : "Play"}
+                    </button>
+                    <button
+                        className="control-button"
+                        type="button"
+                        onClick={redraw}
+                    >
+                        Redraw
+                    </button>
+                    <label className="loop-toggle">
+                        <input
+                            type="checkbox"
+                            checked={loop}
+                            onChange={(event) => setLoop(event.target.checked)}
+                        />
+                        <span>Loop</span>
+                    </label>
+                </footer>
             </section>
         </main>
     );

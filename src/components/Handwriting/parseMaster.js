@@ -15,12 +15,6 @@ export const TEMPLATE_X_HEIGHT = 521;
 /** Space kept either side of a glyph so strokes never touch a neighbour. */
 export const GLYPH_PADDING = 36;
 
-// A mask's region is measured in the coordinate system of the element that
-// references it, which for the ink path is the raw master units - before the
-// framing transform. The region therefore has to cover the guides as well as
-// the ink, plus room for the soft blur on the leading edge of the pen.
-const MASK_MARGIN = 120;
-
 // The board draws its rules at thirds, but the master template puts the
 // x-height line at 521/1353 and the baseline at 940/1353. Framing every glyph
 // with this viewBox maps the template's x-height line onto the board's sky rule
@@ -31,6 +25,65 @@ export const VIEWBOX_Y = TEMPLATE_X_HEIGHT - VIEWBOX_HEIGHT / 3;
 
 const DEFAULT_STROKE_WIDTH = 70.9;
 const CURVE_STEPS = 16;
+
+/** Length of an SVG elliptical arc, sampled densely enough for stroke timing. */
+const ellipticalArcLength = (x1, y1, rx, ry, rotation, large, sweep, x2, y2) => {
+    if (!(rx > 0) || !(ry > 0)) return Math.hypot(x2 - x1, y2 - y1);
+    const phi = (rotation * Math.PI) / 180;
+    const cos = Math.cos(phi);
+    const sin = Math.sin(phi);
+    const dx = (x1 - x2) / 2;
+    const dy = (y1 - y2) / 2;
+    const x1p = cos * dx + sin * dy;
+    const y1p = -sin * dx + cos * dy;
+    let radiusX = rx;
+    let radiusY = ry;
+    const lambda = (x1p * x1p) / (radiusX * radiusX) + (y1p * y1p) / (radiusY * radiusY);
+    if (lambda > 1) {
+        const scale = Math.sqrt(lambda);
+        radiusX *= scale;
+        radiusY *= scale;
+    }
+    const rx2 = radiusX * radiusX;
+    const ry2 = radiusY * radiusY;
+    const sign = large === sweep ? -1 : 1;
+    const numerator = rx2 * ry2 - rx2 * y1p * y1p - ry2 * x1p * x1p;
+    const denominator = rx2 * y1p * y1p + ry2 * x1p * x1p;
+    const coef = sign * Math.sqrt(Math.max(0, numerator / denominator));
+    const cxp = coef * ((radiusX * y1p) / radiusY);
+    const cyp = coef * -((radiusY * x1p) / radiusX);
+    const angleBetween = (ux, uy, vx, vy) => {
+        const dot = ux * vx + uy * vy;
+        const mag = Math.hypot(ux, uy) * Math.hypot(vx, vy) || 1;
+        let angle = Math.acos(Math.min(1, Math.max(-1, dot / mag)));
+        if (ux * vy - uy * vx < 0) angle = -angle;
+        return angle;
+    };
+    const theta1 = angleBetween(1, 0, (x1p - cxp) / radiusX, (y1p - cyp) / radiusY);
+    let delta = angleBetween(
+        (x1p - cxp) / radiusX,
+        (y1p - cyp) / radiusY,
+        (-x1p - cxp) / radiusX,
+        (-y1p - cyp) / radiusY,
+    );
+    if (!sweep && delta > 0) delta -= 2 * Math.PI;
+    if (sweep && delta < 0) delta += 2 * Math.PI;
+    const steps = Math.max(CURVE_STEPS, Math.ceil(Math.abs(delta) / (Math.PI / 16)));
+    let length = 0;
+    let px = x1;
+    let py = y1;
+    for (let step = 1; step <= steps; step += 1) {
+        const theta = theta1 + (delta * step) / steps;
+        const ex = radiusX * Math.cos(theta);
+        const ey = radiusY * Math.sin(theta);
+        const nx = cos * ex - sin * ey + (cos * cxp - sin * cyp + (x1 + x2) / 2);
+        const ny = sin * ex + cos * ey + (sin * cxp + cos * cyp + (y1 + y2) / 2);
+        length += Math.hypot(nx - px, ny - py);
+        px = nx;
+        py = ny;
+    }
+    return length;
+};
 
 const NAMED_CHARACTERS = {
     space: " ",
@@ -115,6 +168,7 @@ export const pathBounds = (d) => {
         minY: Infinity,
         maxX: -Infinity,
         maxY: -Infinity,
+        length: 0,
     };
 
     const include = (x, y) => {
@@ -137,33 +191,50 @@ export const pathBounds = (d) => {
 
     const next = () => Number(tokens[index++]);
 
+    const travel = (nx, ny) => {
+        bounds.length += Math.hypot(nx - x, ny - y);
+        x = nx;
+        y = ny;
+        include(x, y);
+    };
+
     const cubicTo = (x1, y1, x2, y2, x3, y3) => {
+        let px = x;
+        let py = y;
         for (let step = 1; step <= CURVE_STEPS; step += 1) {
             const t = step / CURVE_STEPS;
             const u = 1 - t;
-            include(
+            const nx =
                 u * u * u * x +
-                    3 * u * u * t * x1 +
-                    3 * u * t * t * x2 +
-                    t * t * t * x3,
+                3 * u * u * t * x1 +
+                3 * u * t * t * x2 +
+                t * t * t * x3;
+            const ny =
                 u * u * u * y +
-                    3 * u * u * t * y1 +
-                    3 * u * t * t * y2 +
-                    t * t * t * y3,
-            );
+                3 * u * u * t * y1 +
+                3 * u * t * t * y2 +
+                t * t * t * y3;
+            bounds.length += Math.hypot(nx - px, ny - py);
+            include(nx, ny);
+            px = nx;
+            py = ny;
         }
         x = x3;
         y = y3;
     };
 
     const quadraticTo = (x1, y1, x2, y2) => {
+        let px = x;
+        let py = y;
         for (let step = 1; step <= CURVE_STEPS; step += 1) {
             const t = step / CURVE_STEPS;
             const u = 1 - t;
-            include(
-                u * u * x + 2 * u * t * x1 + t * t * x2,
-                u * u * y + 2 * u * t * y1 + t * t * y2,
-            );
+            const nx = u * u * x + 2 * u * t * x1 + t * t * x2;
+            const ny = u * u * y + 2 * u * t * y1 + t * t * y2;
+            bounds.length += Math.hypot(nx - px, ny - py);
+            include(nx, ny);
+            px = nx;
+            py = ny;
         }
         x = x2;
         y = y2;
@@ -194,19 +265,15 @@ export const pathBounds = (d) => {
                 break;
             }
             case "L": {
-                x = baseX + next();
-                y = baseY + next();
-                include(x, y);
+                travel(baseX + next(), baseY + next());
                 break;
             }
             case "H": {
-                x = baseX + next();
-                include(x, y);
+                travel(baseX + next(), y);
                 break;
             }
             case "V": {
-                y = baseY + next();
-                include(x, y);
+                travel(x, baseY + next());
                 break;
             }
             case "C": {
@@ -250,22 +317,31 @@ export const pathBounds = (d) => {
             case "A": {
                 const rx = Math.abs(next());
                 const ry = Math.abs(next());
-                next();
-                next();
-                next();
+                const rotation = next();
+                const large = next() !== 0;
+                const sweep = next() !== 0;
                 const nx = baseX + next();
                 const ny = baseY + next();
                 include(Math.min(x, nx) - rx, Math.min(y, ny) - ry);
                 include(Math.max(x, nx) + rx, Math.max(y, ny) + ry);
+                bounds.length += ellipticalArcLength(
+                    x,
+                    y,
+                    rx,
+                    ry,
+                    rotation,
+                    large,
+                    sweep,
+                    nx,
+                    ny,
+                );
                 x = nx;
                 y = ny;
                 include(x, y);
                 break;
             }
             case "Z": {
-                x = subpathX;
-                y = subpathY;
-                include(x, y);
+                travel(subpathX, subpathY);
                 command = "";
                 break;
             }
@@ -314,17 +390,20 @@ export const parsePenGuides = (raw) => {
         strokes.sort((a, b) => a.documentOrder - b.documentOrder);
     }
 
-    return strokes.map(({ d, width }) => ({ d, width }));
+    return strokes.map(({ d, width }) => ({
+        d,
+        width,
+        length: pathBounds(d).length,
+    }));
 };
 
 /**
  * Turns one master file into everything the renderer needs, or null when the
  * file cannot be identified or has no ink outline.
  *
- * The viewBox frames the ink, because the ink is always what ends up visible -
- * the pen guides only decide how much of it has been revealed. Strokes is empty
- * for masters whose pen guides have not been traced yet; those still render,
- * just without stroke order.
+ * Traced glyphs are drawn as their pen strokes; the ink outline is only shown
+ * for masters whose pen guides have not been traced yet. The viewBox frames
+ * the ink either way, so every glyph lands on the board's rules.
  */
 export const parseMaster = (fileName, raw) => {
     if (typeof raw !== "string") return null;
@@ -350,25 +429,6 @@ export const parseMaster = (fileName, raw) => {
 
     const strokes = parsePenGuides(raw);
 
-    // The mask region is measured in raw master units (the ink path's own
-    // coordinate system), so it has to span the guides as well as the ink -
-    // otherwise the region clips away any stroke that reaches past the ink.
-    const maskBounds = {
-        minX: bounds.minX,
-        minY: bounds.minY,
-        maxX: bounds.maxX,
-        maxY: bounds.maxY,
-    };
-    strokes.forEach(({ d, width: strokeWidth }) => {
-        const strokeBounds = pathBounds(d);
-        if (!Number.isFinite(strokeBounds.minX)) return;
-        const half = strokeWidth / 2;
-        maskBounds.minX = Math.min(maskBounds.minX, strokeBounds.minX - half);
-        maskBounds.minY = Math.min(maskBounds.minY, strokeBounds.minY - half);
-        maskBounds.maxX = Math.max(maskBounds.maxX, strokeBounds.maxX + half);
-        maskBounds.maxY = Math.max(maskBounds.maxY, strokeBounds.maxY + half);
-    });
-
     return {
         character,
         ink,
@@ -385,11 +445,5 @@ export const parseMaster = (fileName, raw) => {
         // baseline so every glyph sits on the board's baseline rule.
         transform: `translate(${-left} ${TEMPLATE_BASELINE - bounds.maxY})`,
         padding: { left: bounds.minX - left, right: right - bounds.maxX },
-        mask: {
-            x: Math.floor(maskBounds.minX - MASK_MARGIN),
-            y: Math.floor(maskBounds.minY - MASK_MARGIN),
-            width: Math.ceil(maskBounds.maxX - maskBounds.minX + MASK_MARGIN * 2),
-            height: Math.ceil(maskBounds.maxY - maskBounds.minY + MASK_MARGIN * 2),
-        },
     };
 };

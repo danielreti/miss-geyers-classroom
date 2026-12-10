@@ -45,11 +45,40 @@
     cursor: pointer;
 }
 
+.home-list-empty {
+    color: var(--text-muted);
+    font-size: 14px;
+}
+
+.home-list-manage {
+    color: var(--accent);
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.home-list-manage:hover {
+    text-decoration: underline;
+}
+
+.home-group {
+    margin-top: 30px;
+}
+
+.home-group-title {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
 .home-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
     gap: 16px;
-    margin-top: 28px;
+    margin-top: 12px;
 }
 
 .home-card {

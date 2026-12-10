@@ -1,0 +1,65 @@
+.cloud-conflict {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    display: grid;
+    place-items: center;
+    padding: 20px;
+    background: rgba(10, 12, 18, 0.45);
+}
+
+.cloud-conflict-card {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: min(430px, 100%);
+    padding: 22px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    box-shadow: var(--shadow-lg);
+}
+
+.cloud-conflict-card h3 {
+    font-size: 17px;
+    font-weight: 700;
+}
+
+.cloud-conflict-card p {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.cloud-conflict-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 4px;
+}
+
+.cloud-conflict-btn {
+    padding: 9px 16px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface-2);
+    color: var(--text);
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.cloud-conflict-btn:hover {
+    background: var(--border);
+}
+
+.cloud-conflict-btn.primary {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--accent-contrast);
+}
+
+.cloud-conflict-btn.primary:hover {
+    background: var(--accent-hover);
+}

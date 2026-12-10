@@ -1,0 +1,221 @@
+.account-page {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    max-width: 560px;
+    margin: 0 auto;
+    padding: 32px 20px 56px;
+}
+
+.account-loading {
+    color: var(--text-muted);
+}
+
+.account-card {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: 100%;
+    padding: 22px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    box-shadow: var(--shadow-sm);
+}
+
+.account-card h2 {
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.account-card h3 {
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.account-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.account-tabs {
+    display: flex;
+    gap: 4px;
+    padding: 4px;
+    border-radius: var(--radius-sm);
+    background: var(--surface-2);
+}
+
+.account-tabs button {
+    flex: 1;
+    padding: 8px 12px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--text-muted);
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.account-tabs button.active {
+    background: var(--surface);
+    color: var(--accent);
+    box-shadow: var(--shadow-sm);
+}
+
+.account-card form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.account-card label {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    color: var(--text-muted);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.account-card input {
+    padding: 9px 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    outline: none;
+    background: var(--surface-2);
+    color: var(--text);
+    font: inherit;
+}
+
+.account-card input:focus {
+    border-color: var(--accent);
+}
+
+.account-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.account-btn {
+    padding: 9px 16px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface-2);
+    color: var(--text);
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s ease;
+}
+
+.account-btn:hover {
+    background: var(--border);
+}
+
+.account-btn.primary {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--accent-contrast);
+}
+
+.account-btn.primary:hover {
+    background: var(--accent-hover);
+}
+
+.account-btn.danger {
+    border-color: var(--danger);
+    color: var(--danger);
+    background: transparent;
+}
+
+.account-btn.danger:hover {
+    background: var(--danger-soft);
+}
+
+.account-btn:disabled {
+    opacity: 0.5;
+    cursor: default;
+}
+
+.account-hint {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.account-error {
+    margin: 0;
+    padding: 9px 12px;
+    border-radius: var(--radius-sm);
+    background: var(--danger-soft);
+    color: var(--danger);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.account-notice {
+    margin: 0;
+    padding: 9px 12px;
+    border-radius: var(--radius-sm);
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.account-qr {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+}
+
+.account-qr img {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: #fff;
+}
+
+.account-qr code {
+    padding: 6px 10px;
+    border-radius: 6px;
+    background: var(--surface-2);
+    color: var(--text);
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    word-break: break-all;
+}
+
+.account-recovery {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 14px;
+    border: 1px dashed var(--accent);
+    border-radius: var(--radius-sm);
+    background: var(--accent-soft);
+    font-size: 13px;
+}
+
+.account-recovery ul {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 4px 14px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.account-recovery li {
+    font-family: monospace;
+    letter-spacing: 0.06em;
+}
+
+.account-recovery .account-btn {
+    align-self: flex-start;
+}

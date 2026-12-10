@@ -1,0 +1,264 @@
+.student-lists-page {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 32px 24px 56px;
+}
+
+.student-lists-head {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.student-lists-head h2 {
+    font-size: clamp(22px, 2.5vw, 30px);
+    font-weight: 700;
+    letter-spacing: -0.01em;
+}
+
+.student-lists-hint {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.student-lists-error {
+    margin: 0;
+    padding: 9px 12px;
+    border-radius: var(--radius-sm);
+    background: var(--danger-soft);
+    color: var(--danger);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.student-lists-notice {
+    margin: 0;
+    padding: 9px 12px;
+    border-radius: var(--radius-sm);
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.student-lists-new {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.student-lists-new input {
+    flex: 1;
+    min-width: 220px;
+    padding: 9px 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    outline: none;
+    background: var(--surface-2);
+    color: var(--text);
+    font: inherit;
+}
+
+.student-lists-new input:focus {
+    border-color: var(--accent);
+}
+
+.student-lists-btn {
+    padding: 9px 16px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface-2);
+    color: var(--text);
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s ease;
+}
+
+.student-lists-btn:hover {
+    background: var(--border);
+}
+
+.student-lists-btn.primary {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--accent-contrast);
+}
+
+.student-lists-btn.primary:hover {
+    background: var(--accent-hover);
+}
+
+.student-lists-btn.danger {
+    border-color: var(--danger);
+    background: transparent;
+    color: var(--danger);
+}
+
+.student-lists-btn.danger:hover {
+    background: var(--danger-soft);
+}
+
+.student-lists-btn:disabled {
+    opacity: 0.5;
+    cursor: default;
+}
+
+.student-lists-empty {
+    margin: 0;
+    padding: 28px;
+    border: 1px dashed var(--border);
+    border-radius: var(--radius-md);
+    color: var(--text-muted);
+    text-align: center;
+}
+
+.student-lists-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+    gap: 16px;
+}
+
+.student-lists-card {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 18px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    box-shadow: var(--shadow-sm);
+}
+
+.student-lists-card.active {
+    border-color: var(--accent);
+}
+
+.student-lists-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.student-lists-name {
+    flex: 1;
+    min-width: 0;
+    padding: 5px 8px;
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    outline: none;
+    background: transparent;
+    color: var(--text);
+    font: inherit;
+    font-size: 17px;
+    font-weight: 700;
+}
+
+.student-lists-name:hover {
+    border-color: var(--border);
+}
+
+.student-lists-name:focus {
+    border-color: var(--accent);
+    background: var(--surface-2);
+}
+
+.student-lists-count {
+    flex: none;
+    color: var(--text-muted);
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.student-lists-students {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+}
+
+.student-lists-student {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    padding: 2px 4px 2px 3px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--surface-2);
+}
+
+.student-lists-student-name {
+    padding: 4px 8px;
+    border: 0;
+    border-radius: 999px;
+    outline: none;
+    background: transparent;
+    color: var(--text);
+    font: inherit;
+    font-size: 13px;
+}
+
+.student-lists-student-name:focus {
+    background: var(--surface);
+    box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.student-lists-remove {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 20px;
+    height: 20px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 14px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.student-lists-remove:hover {
+    background: var(--danger-soft);
+    color: var(--danger);
+}
+
+.student-lists-add {
+    display: flex;
+    gap: 6px;
+}
+
+.student-lists-add input {
+    flex: 1;
+    min-width: 0;
+    padding: 8px 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    outline: none;
+    background: var(--surface-2);
+    color: var(--text);
+    font: inherit;
+    font-size: 13px;
+}
+
+.student-lists-add input:focus {
+    border-color: var(--accent);
+}
+
+.student-lists-card-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+@media (max-width: 640px) {
+    .student-lists-page {
+        padding: 22px 16px 40px;
+    }
+}

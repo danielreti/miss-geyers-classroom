@@ -1,5 +1,7 @@
 /* eslint-disable no-unused-vars, no-empty */
-export function initSoundTrails(root){
+export function initSoundTrails(root, options = {}){
+const loadDoc=options.load??((key)=>localStorage.getItem(key));
+const saveDoc=options.save??((key,value)=>localStorage.setItem(key,value));
 const GROUPS=[
 {id:'f',goal:5,name:'Foundation',note:'Support levels in teaching order: Stages 1 to 6 (letters, ll ss ff, -s -es, blends, -ed, ck, sh ch tch th ng ph wh). Foundation 7.1 sounds (ai, ee, igh, oa...) are in the Year 1 levels.',c:'var(--f)',size:4,n:4,levels:[
 ['a','short a','as in cat','c[a]t m[a]p h[a]t b[a]g v[a]n j[a]m f[a]n r[a]t c[a]p p[a]n s[a]d t[a]p'],
@@ -217,8 +219,8 @@ const FREE=GROUPS.map((g,gi)=>{const bank=new Set();GROUPS.slice(0,gi+1).forEach
   const maxLen={f:5,y1:6,y2:8}[g.id];
   const words=[...bank].filter(w=>w.length>=3&&w.length<=maxLen&&/^[a-z]+$/.test(w)).map(w=>({w,mask:[...w].map(()=>false),base:''}));
   return {key:'free-'+g.id,free:true,big:'★',name:'Free hunt',eg:'',words,extra:[],tip:'Find every word on the board: 3 to '+maxLen+' letters. Any other real word is a bonus word.',maxLen,g}}).flatMap(l=>[l,{...l,key:l.key+'-c',challenge:true,name:'Challenge hunt'}]);
-let store={};try{store=JSON.parse(localStorage.getItem('soundtrails-v1')||'{}')}catch(e){}
-const save=()=>{try{localStorage.setItem('soundtrails-v1',JSON.stringify(store))}catch(e){}};
+let store={};try{store=JSON.parse(loadDoc('soundtrails-v1')||'{}')}catch(e){}
+const save=()=>{try{saveDoc('soundtrails-v1',JSON.stringify(store))}catch(e){}};
 let speakOn=false;
 const app=root;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');

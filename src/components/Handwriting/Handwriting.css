@@ -2,7 +2,6 @@
 
 .handwriting-page {
     display: flex;
-    align-items: center;
     justify-content: center;
     width: 100%;
     height: 100%;
@@ -17,8 +16,10 @@
     flex-direction: column;
     align-items: center;
     gap: 18px;
-    width: min(1100px, 100%);
-    margin: 0 auto;
+    width: min(1600px, 100%);
+    /* Auto margins centre the shell while it fits, and keep the top of the
+       page reachable when a long word wraps the board past the viewport. */
+    margin: auto;
 }
 
 .handwriting-form {
@@ -82,10 +83,32 @@
     --x-height-line: 33.333%;
     --baseline-line: 66.666%;
     position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    width: 100%;
+}
+
+/* Invisible ruler: reports the resolved board height and the width letters can
+   use, so the wrap maths never duplicates the CSS. */
+.handwriting-probe {
+    position: absolute;
+    top: 0;
+    left: 0;
+    visibility: hidden;
     width: 100%;
     height: var(--board-height);
-    overflow: auto hidden;
-    /* border-radius: 8px; */
+    padding: 0 24px;
+    pointer-events: none;
+}
+
+/* One line of sky, grass and dirt. A word that does not fit starts a fresh
+   line, so every line keeps its own rules. */
+.handwriting-line {
+    position: relative;
+    width: 100%;
+    height: var(--board-height);
+    padding: 0 24px;
     background: linear-gradient(
         to bottom,
         #daf3ff 0%,
@@ -95,8 +118,6 @@
         #dcd6c2 var(--baseline-line),
         #dcd6c2 100%
     );
-    scrollbar-color: #c7cadb transparent;
-    scrollbar-width: thin;
 }
 
 .guide-line {
@@ -131,19 +152,14 @@
 }
 
 .letter-row {
-    position: absolute;
-    top: 0;
-    left: 0;
+    position: relative;
+    z-index: 1;
     display: flex;
     align-items: stretch;
     justify-content: center;
-    width: max-content;
-    min-width: 100%;
     height: 100%;
-    padding: 0 24px;
     font-size: var(--board-height);
     line-height: 1;
-    white-space: nowrap;
 }
 
 .handwriting-letter {
@@ -182,11 +198,11 @@
     overflow: visible;
 }
 
-/* The pen guides are drawn as a white stroke mask over the ink outline: one
-   dash and one gap spanning the path's whole length, animated from a full
-   offset down to zero so the ink is revealed in the order the pen wrote it. */
+/* Pen strokes draw themselves: each dash is one path long, held past the end
+   of the path until that stroke's turn, then animated to zero at a constant
+   path-length speed. Round caps make the leading edge read as the pen tip. */
 .handwriting-pen-stroke {
-    stroke-dashoffset: 1;
+    stroke-dashoffset: var(--stroke-from, 1);
 }
 
 .handwriting-letter.waiting .handwriting-pen-stroke {
@@ -196,7 +212,7 @@
 .handwriting-letter.drawing .handwriting-pen-stroke {
     animation-name: handwriting-pen-draw;
     animation-duration: var(--stroke-duration, 0.55s);
-    animation-timing-function: ease-in-out;
+    animation-timing-function: linear;
     animation-delay: var(--stroke-delay, 0s);
     animation-fill-mode: forwards;
 }
@@ -207,7 +223,7 @@
 
 .handwriting-letter.complete .handwriting-pen-stroke {
     animation: none;
-    stroke-dashoffset: 0;
+    stroke-dashoffset: var(--stroke-to, 0);
 }
 
 .handwriting-letter.waiting .handwriting-glyph {
@@ -246,6 +262,12 @@
     gap: 9px;
 }
 
+/* The footer keeps its space reserved until a word is written, so pressing
+   Write never shifts the board. */
+.handwriting-controls-idle {
+    visibility: hidden;
+}
+
 .loop-toggle {
     display: inline-flex;
     align-items: center;
@@ -281,10 +303,10 @@
 
 @keyframes handwriting-pen-draw {
     from {
-        stroke-dashoffset: 1;
+        stroke-dashoffset: var(--stroke-from);
     }
     to {
-        stroke-dashoffset: 0;
+        stroke-dashoffset: var(--stroke-to);
     }
 }
 

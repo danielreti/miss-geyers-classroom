@@ -1,26 +1,22 @@
 import { BrowserRouter as Router } from "react-router-dom";
 import AppShell from "./components/AppShell/AppShell.jsx";
 import AppRoutes from "./AppRoutes.jsx";
-import STUDENT_LISTS from "./components/studentList";
-import { useState } from "react";
+import AuthProvider from "./auth/AuthProvider.jsx";
+import StudentListsProvider from "./components/StudentLists/StudentListsProvider.jsx";
 
 function App() {
-    const [studentListKey, setStudentListKey] = useState(
-        Object.keys(STUDENT_LISTS)[0],
-    );
-    const studentList = STUDENT_LISTS[studentListKey];
     return (
-        <Router basename="/miss-geyers-classroom">
-            <AppShell>
-                <AppRoutes
-                    studentListKey={studentListKey}
-                    setStudentListKey={setStudentListKey}
-                    studentList={studentList}
-                    studentListOptions={Object.keys(STUDENT_LISTS)}
-                />
-            </AppShell>
+        <Router>
+            <AuthProvider>
+                <StudentListsProvider>
+                    <AppShell>
+                        <AppRoutes />
+                    </AppShell>
+                </StudentListsProvider>
+            </AuthProvider>
         </Router>
     );
 }
 
 export default App;
+

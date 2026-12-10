@@ -16,6 +16,33 @@ const PATHS = {
             <rect x="14" y="14" width="7" height="7" rx="1.5" />
         </>
     ),
+    students: (
+        <>
+            <path d="M8 6h13M8 12h13M8 18h13" />
+            <path d="M3 6h.01M3 12h.01M3 18h.01" />
+        </>
+    ),
+    feedback: (
+        <>
+            <path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5H8l-5 4V11.5A8.5 8.5 0 0 1 11.5 3h1A8.5 8.5 0 0 1 21 11.5Z" />
+            <path d="M8.5 8.5h7" />
+            <path d="M8.5 12h4" />
+        </>
+    ),
+    about: (
+        <>
+            <circle cx="12" cy="12" r="9" />
+            <path d="M12 11v5" />
+            <path d="M12 8h.01" />
+        </>
+    ),
+    changelog: (
+        <>
+            <path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1" />
+            <path d="M3.5 4.5V10H9" />
+            <path d="M12 8.5V12l3 2" />
+        </>
+    ),
     canvas: (
         <>
             <path d="M12 19l7-7 3 3-7 7-3-3z" />

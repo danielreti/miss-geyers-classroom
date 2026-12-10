@@ -1,16 +1,32 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import "./TeacherPlanner.css";
 import { initTeacherPlanner } from "./TeacherPlanner.logic.js";
+import { useCloudDocument } from "../../sync/useCloudDocument.js";
+import { readLocal } from "../../sync/sync.js";
+import CloudConflictDialog from "../../sync/CloudConflictDialog.jsx";
+
+const LOCAL_KEY = "gg-planner-v1";
 
 export default function TeacherPlanner() {
     const pageRef = useRef(null);
-    const rootRef = useRef(null);
+    const [remoteSeed, setRemoteSeed] = useState(null);
+    const { push } = useCloudDocument("planner", {
+        getLocal: () => readLocal(LOCAL_KEY),
+        applyRemote: (json) => setRemoteSeed(json),
+    });
+    const cloud = { push };
 
     useEffect(() => {
         const root = pageRef.current;
-        const cleanup = initTeacherPlanner(root);
+        const cleanup = initTeacherPlanner(root, {
+            load: () => remoteSeed ?? readLocal(LOCAL_KEY),
+            save: (key, value) => {
+                localStorage.setItem(key, value);
+                push(value);
+            },
+        });
         return cleanup;
-    }, []);
+    }, [remoteSeed, push]);
 
     return (
         <div className="teacher-planner-page" ref={pageRef}>
@@ -23,7 +39,7 @@ export default function TeacherPlanner() {
                     <a href="#setup">Setup</a>
                 </nav>
             </header>
-            <main id="app" ref={rootRef} />
+            <main id="app" />
             <dialog id="dlg">
                 <form id="dform" method="dialog">
                     <h3 id="dttl">Edit lesson</h3>
@@ -64,6 +80,7 @@ export default function TeacherPlanner() {
                     </div>
                 </form>
             </dialog>
+            <CloudConflictDialog cloud={cloud} label="planner" />
         </div>
     );
 }
