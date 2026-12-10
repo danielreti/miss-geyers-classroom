@@ -1,8 +1,53 @@
-<svg xmlns="http://www.w3.org/2000/svg"
-    xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
-    width="1287" height="1353" viewBox="0 0 1287 1353" data-glyph="54">
-    <g inkscape:groupmode="layer" inkscape:label="Font">
-      <path id="ink" d="M381 945Q356 945 340 926.5Q324 908 318 879Q312 850 315 819L343 556Q345 540 356 532Q367 524 377 524Q389 524 396.5 533Q404 542 402 560L375 819Q374 832 372.5 847.5Q371 863 375 873.5Q379 884 391 884Q424 884 475 803.5Q526 723 578 557Q582 545 589 534.5Q596 524 612 524Q638 524 635 560L610 819Q609 832 608 847.5Q607 863 611 873.5Q615 884 627 884Q647 884 678.5 851Q710 818 745 745.5Q780 673 811 557Q816 541 824.5 532.5Q833 524 849 524Q867 524 871 535.5Q875 547 870 567Q837 681 803.5 755Q770 829 737 870.5Q704 912 673.5 928.5Q643 945 616 945Q579 945 564 909Q549 873 557 819L571 722Q522 841 476.5 893Q431 945 381 945Z"/>
-    </g>
-    <g id="guides" inkscape:groupmode="layer" inkscape:label="Pen guides"/>
-  </svg>
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg
+   width="1287"
+   height="1353"
+   viewBox="0 0 1287 1353"
+   data-glyph="54"
+   version="1.1"
+   id="svg1"
+   sodipodi:docname="54-w.svg"
+   inkscape:version="1.4.4 (dcaf3e7, 2026-05-05)"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <defs
+     id="defs1" />
+  <sodipodi:namedview
+     id="namedview1"
+     pagecolor="#ffffff"
+     bordercolor="#000000"
+     borderopacity="0.25"
+     inkscape:showpageshadow="2"
+     inkscape:pageopacity="0.0"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#d1d1d1"
+     inkscape:zoom="0.8684405"
+     inkscape:cx="643.10681"
+     inkscape:cy="676.5"
+     inkscape:window-width="2560"
+     inkscape:window-height="1377"
+     inkscape:window-x="-8"
+     inkscape:window-y="-8"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="guides" />
+  <g
+     inkscape:groupmode="layer"
+     inkscape:label="Font"
+     id="g1">
+    <path
+       id="ink"
+       d="M381 945Q356 945 340 926.5Q324 908 318 879Q312 850 315 819L343 556Q345 540 356 532Q367 524 377 524Q389 524 396.5 533Q404 542 402 560L375 819Q374 832 372.5 847.5Q371 863 375 873.5Q379 884 391 884Q424 884 475 803.5Q526 723 578 557Q582 545 589 534.5Q596 524 612 524Q638 524 635 560L610 819Q609 832 608 847.5Q607 863 611 873.5Q615 884 627 884Q647 884 678.5 851Q710 818 745 745.5Q780 673 811 557Q816 541 824.5 532.5Q833 524 849 524Q867 524 871 535.5Q875 547 870 567Q837 681 803.5 755Q770 829 737 870.5Q704 912 673.5 928.5Q643 945 616 945Q579 945 564 909Q549 873 557 819L571 722Q522 841 476.5 893Q431 945 381 945Z" />
+  </g>
+  <g
+     id="guides"
+     inkscape:groupmode="layer"
+     inkscape:label="Pen guides">
+    <path
+       style="fill:none;stroke:#747474;stroke-width:58;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4.2"
+       d="m 374.23404,548.10894 c 0,0 -33.05112,247.45244 -33.39319,329.32595 -0.084,20.11339 22.66661,38.67099 46.05958,39.15064 29.48632,0.6046 60.58735,-34.04096 80.60425,-56.42298 54.69897,-61.16199 112.84595,-218.78298 112.84595,-218.78298 l 27.63575,-92.11914 c 0,0 -21.48635,193.9242 -29.93872,291.3268 -2.69622,31.07044 -2.49919,57.32024 25.33277,71.39234 28.24622,14.28156 68.79766,-10.609 87.51319,-32.2417 60.28857,-69.68568 81.49307,-123.7812 110.54298,-192.29872 19.07966,-45.00156 43.75659,-138.17872 43.75659,-138.17872"
+       id="path1"
+       sodipodi:nodetypes="csssccssssc" />
+  </g>
+</svg>

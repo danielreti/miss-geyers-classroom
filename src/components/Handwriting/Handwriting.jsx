@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { glyphFor, GLYPHS, TRACED_GLYPHS } from "./masters";
+import { glyphFor, GLYPHS } from "./masters";
 import { VIEWBOX_HEIGHT } from "./parseMaster";
 import { SPACE_RATIO, wrapIntoLines } from "./Handwriting.logic.js";
 import "./Handwriting.css";
@@ -21,8 +21,6 @@ const CAP_SLACK = 8;
 const LETTER_DURATION = 650;
 const SPACE_DURATION = 180;
 
-const strokeCount = (character) => glyphFor(character)?.strokes.length ?? 0;
-
 // Every glyph SVG is drawn at the board height and keeps its viewBox aspect,
 // so its width is the board height scaled by that aspect. Characters with no
 // master fall back to the print font, whose width is estimated generously -
@@ -34,6 +32,19 @@ const characterWidth = (character, boardHeight) => {
     const glyph = glyphFor(character);
     if (glyph) return (boardHeight * glyph.width) / VIEWBOX_HEIGHT;
     return boardHeight * PRINT_FALLBACK_RATIO;
+};
+
+/**
+ * A generous tail (the j) only reaches under a neighbour that sits on the
+ * line. When the letter before it hangs below the line too, the board leaves
+ * room instead: the cautious spacing, plus anything that letter's own ink
+ * lets past its box (the q's tail swings right), so the two tails never meet.
+ */
+const tailRoomBefore = (previous, glyph) => {
+    if (!previous?.tailed || !glyph?.tailRoom) return 0;
+    const previousPoke = -previous.padding.right;
+    const ownSweep = -glyph.padding.left;
+    return Math.max(glyph.tailRoom, previousPoke + ownSweep + 6);
 };
 
 // A round cap is drawn half a stroke-width beyond each end of the dash, and the
@@ -99,31 +110,33 @@ function PenGlyph({ glyph, drawKey }) {
         >
             <g transform={glyph.transform}>
                 {traced ? (
-                    glyph.strokes.map((stroke, strokeIndex) => {
-                        const timing = plan[strokeIndex];
-                        const length = stroke.length;
-                        return (
-                            <path
-                                className="handwriting-pen-stroke"
-                                d={stroke.d}
-                                key={strokeIndex}
-                                fill="none"
-                                stroke="currentColor"
-                                strokeWidth={stroke.width}
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                pathLength={length}
-                                strokeDasharray={`${length} ${timing.gap}`}
-                                strokeDashoffset={timing.from}
-                                style={{
-                                    "--stroke-from": timing.from,
-                                    "--stroke-to": timing.to,
-                                    "--stroke-delay": `${timing.delay.toFixed(3)}s`,
-                                    "--stroke-duration": `${timing.duration.toFixed(3)}s`,
-                                }}
-                            />
-                        );
-                    })
+                    <g transform={glyph.guideTransform || undefined}>
+                        {glyph.strokes.map((stroke, strokeIndex) => {
+                            const timing = plan[strokeIndex];
+                            const length = stroke.length;
+                            return (
+                                <path
+                                    className="handwriting-pen-stroke"
+                                    d={stroke.d}
+                                    key={strokeIndex}
+                                    fill="none"
+                                    stroke="currentColor"
+                                    strokeWidth={stroke.width}
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                    pathLength={length}
+                                    strokeDasharray={`${length} ${timing.gap}`}
+                                    strokeDashoffset={timing.from}
+                                    style={{
+                                        "--stroke-from": timing.from,
+                                        "--stroke-to": timing.to,
+                                        "--stroke-delay": `${timing.delay.toFixed(3)}s`,
+                                        "--stroke-duration": `${timing.duration.toFixed(3)}s`,
+                                    }}
+                                />
+                            );
+                        })}
+                    </g>
                 ) : (
                     <path d={glyph.ink} fill="currentColor" />
                 )}
@@ -140,6 +153,7 @@ function Letter({
     playbackKey,
     playing,
     onReplay,
+    gapBefore = 0,
 }) {
     const glyph = glyphFor(character);
     const status =
@@ -156,6 +170,7 @@ function Letter({
         <button
             className={`handwriting-letter ${status}${status === "drawing" && !playing ? " paused" : ""}`}
             type="button"
+            style={gapBefore > 0 ? { marginLeft: `${gapBefore}px` } : undefined}
             onClick={onReplay}
             aria-label={`Replay the letter ${character}`}
             title={`Replay ${character}`}
@@ -210,11 +225,21 @@ export default function Handwriting() {
     // Words share a line while they fit; when they do not, the next word starts
     // a new line of rules. One line is always kept so the rules stay visible.
     const lines = useMemo(() => {
-        const items = characters.map((character, index) => ({
-            character,
-            index,
-            width: characterWidth(character, metrics.height),
-        }));
+        const items = characters.map((character, index) => {
+            const glyph = glyphFor(character);
+            const room =
+                index > 0
+                    ? tailRoomBefore(glyphFor(characters[index - 1]), glyph)
+                    : 0;
+            return {
+                character,
+                index,
+                room,
+                width:
+                    characterWidth(character, metrics.height) +
+                    (metrics.height * room) / VIEWBOX_HEIGHT,
+            };
+        });
         if (metrics.width <= 0) return [items];
         const wrapped = wrapIntoLines(items, metrics.width);
         return wrapped.length ? wrapped : [[]];
@@ -253,17 +278,6 @@ export default function Handwriting() {
     }, [characters, currentIndex, loop, playing, replayIndex]);
 
     const sanitise = (value) => value.replace(SUPPORTED_PATTERN, "");
-
-    const untraced = useMemo(
-        () =>
-            Array.from(new Set(Array.from(displayWord)))
-                .filter(
-                    (character) =>
-                        character !== " " && strokeCount(character) === 0,
-                )
-                .join(" "),
-        [displayWord],
-    );
 
     const drawWord = (event) => {
         event.preventDefault();
@@ -353,6 +367,10 @@ export default function Handwriting() {
                                             key={`${item.character}-${item.index}`}
                                             character={item.character}
                                             index={item.index}
+                                            gapBefore={
+                                                (metrics.height * item.room) /
+                                                VIEWBOX_HEIGHT
+                                            }
                                             currentIndex={currentIndex}
                                             replayIndex={replayIndex}
                                             playbackKey={playbackKey}

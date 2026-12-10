@@ -1,8 +1,60 @@
-<svg xmlns="http://www.w3.org/2000/svg"
-    xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
-    width="1287" height="1353" viewBox="0 0 1287 1353" data-glyph="17">
-    <g inkscape:groupmode="layer" inkscape:label="Font">
-      <path id="ink" d="M502 945Q465 945 438.5 918Q412 891 395.5 844.5Q379 798 371.5 738Q364 678 364 613Q364 534 380 455Q396 376 429 311Q462 246 513.5 207Q565 168 636 168Q708 168 756 204Q804 240 825.5 298Q847 356 839 423Q831 499 807 582.5Q783 666 745 740.5Q707 815 658 867L734 939Q746 951 749 966Q752 981 742 989Q733 998 718 995Q703 992 691 980L613 906Q588 925 560 935Q532 945 502 945ZM497 890Q537 890 574 869L530 827Q498 797 517 776Q526 765 542.5 768.5Q559 772 573 786L621 832Q655 797 682.5 748.5Q710 700 729.5 645Q749 590 761.5 535.5Q774 481 779 435Q789 341 752.5 281.5Q716 222 630 222Q576 222 537.5 256.5Q499 291 474.5 348.5Q450 406 437.5 474.5Q425 543 423 612Q421 685 429.5 748.5Q438 812 455.5 851Q473 890 497 890Z"/>
-    </g>
-    <g id="guides" inkscape:groupmode="layer" inkscape:label="Pen guides"/>
-  </svg>
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg
+   width="1287"
+   height="1353"
+   viewBox="0 0 1287 1353"
+   data-glyph="17"
+   version="1.1"
+   id="svg1"
+   sodipodi:docname="17-Q.svg"
+   inkscape:version="1.4.4 (dcaf3e7, 2026-05-05)"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <defs
+     id="defs1" />
+  <sodipodi:namedview
+     id="namedview1"
+     pagecolor="#ffffff"
+     bordercolor="#000000"
+     borderopacity="0.25"
+     inkscape:showpageshadow="2"
+     inkscape:pageopacity="0.0"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#d1d1d1"
+     inkscape:zoom="0.8684405"
+     inkscape:cx="643.10681"
+     inkscape:cy="676.5"
+     inkscape:window-width="2560"
+     inkscape:window-height="1377"
+     inkscape:window-x="-8"
+     inkscape:window-y="-8"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="guides" />
+  <g
+     inkscape:groupmode="layer"
+     inkscape:label="Font"
+     id="g1"
+     style="display:inline">
+    <path
+       id="ink"
+       d="M 502,945 Q 465,945 438.5,918 412,891 395.5,844.5 379,798 371.5,738 364,678 364,613 q 0,-79 16,-158 16,-79 49,-144 33,-65 84.5,-104 51.5,-39 122.5,-39 72,0 120,36 48,36 69.5,94 21.5,58 13.5,125 -8,76 -32,159.5 -24,83.5 -62,158 Q 707,815 658,867 l 76,72 q 12,12 15,27 3,15 -7,23 -9,9 -24,6 -15,-3 -27,-15 l -78,-74 q -25,19 -53,29 -28,10 -58,10 z m -5,-55 q 40,0 77,-21 l -44,-42 q -32,-30 -13,-51 9,-11 25.5,-7.5 Q 559,772 573,786 l 48,46 Q 655,797 682.5,748.5 710,700 729.5,645 749,590 761.5,535.5 774,481 779,435 789,341 752.5,281.5 716,222 630,222 q -54,0 -92.5,34.5 -38.5,34.5 -63,92 -24.5,57.5 -37,126 Q 425,543 423,612 q -2,73 6.5,136.5 8.5,63.5 26,102.5 17.5,39 41.5,39 z" />
+  </g>
+  <g
+     id="guides"
+     inkscape:groupmode="layer"
+     inkscape:label="Pen guides"
+     transform="translate(-5.7574468,-49.514043)">
+    <path
+       style="fill:none;stroke:#797979;stroke-width:58;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4.2;stroke-dasharray:none;stroke-opacity:1"
+       d="m 638.99432,240.21797 c -50.80981,-1.46417 -106.42338,23.69134 -137.13579,66.69182 -13.31849,18.64724 -31.56569,42.9912 -40.78382,62.50339 -64.46375,136.45166 -61.59018,283.03799 -61.59018,283.03799 0,0 0.63579,145.20746 21.8783,208.41956 15.9801,47.55258 26.85929,97.99797 73.69532,101.33107 96.95559,6.8998 163.77587,-67.94434 199.20766,-128.96681 59.44333,-102.3764 89.21529,-185.05965 108.24,-275.20595 C 815.8015,495.02901 820.2006,433.2825 814.5848,394.89477 811.70456,375.20641 802.16043,351.54298 793.2939,326.57968 773.42977,270.65313 697.91117,241.91576 638.99432,240.21797 Z"
+       id="path1"
+       sodipodi:nodetypes="ssscsssssss" />
+    <path
+       style="fill:none;stroke:#747474;stroke-width:58;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4.2;stroke-dasharray:none;stroke-opacity:1"
+       d="M 542.35149,839.43575 731.19575,1017.9166"
+       id="path2"
+       sodipodi:nodetypes="cc" />
+  </g>
+</svg>

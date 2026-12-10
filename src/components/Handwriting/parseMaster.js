@@ -14,6 +14,14 @@ export const TEMPLATE_BASELINE = 940;
 export const TEMPLATE_X_HEIGHT = 521;
 /** Space kept either side of a glyph so strokes never touch a neighbour. */
 export const GLYPH_PADDING = 36;
+/**
+ * How far a glyph's tail may reach past its own box, into the space of the
+ * letter before or after it. Most tails only tuck into the padding; the j is
+ * written with a long sweep that passes under the letter before it.
+ */
+const TAIL_POKE = { j: 280 };
+/** Overhang allowed for every other tailed glyph (g, p, q, y). */
+const DEFAULT_TAIL_POKE = 30;
 
 // The board draws its rules at thirds, but the master template puts the
 // x-height line at 521/1353 and the baseline at 940/1353. Framing every glyph
@@ -22,6 +30,47 @@ export const GLYPH_PADDING = 36;
 // the lines regardless of the board's pixel height.
 export const VIEWBOX_HEIGHT = (TEMPLATE_BASELINE - TEMPLATE_X_HEIGHT) * 3;
 export const VIEWBOX_Y = TEMPLATE_X_HEIGHT - VIEWBOX_HEIGHT / 3;
+
+/** The board's sky rule, in master units. Tall letters should reach it. */
+export const SKY_LINE = VIEWBOX_Y;
+/** A glyph counts as tall when its ink rises this far above the x-height line. */
+const TALL_TOLERANCE = 200;
+/** Never stretch further than this, however short the traced ink is. */
+const MAX_STRETCH = 1.5;
+/**
+ * Ink ending more than this far below the baseline hangs below the line: the
+ * descenders (g, j, p, q, y) and the tail of Q. Round letters overshoot by
+ * only 5-11 units, so they stay in the "sits on the line" group.
+ */
+const DESCENDER_TOLERANCE = 20;
+
+/**
+ * True when the ink ends well below the baseline. Those glyphs keep the
+ * template's own baseline: a descender's body lands on the line with its tail
+ * in the dirt, and Q's circle lands on the line with its tail hanging below.
+ * Everything else has its ink bottom placed on the baseline rule.
+ */
+const descends = (bounds) =>
+    bounds.maxY > TEMPLATE_BASELINE + DESCENDER_TOLERANCE;
+
+/**
+ * How much a glyph is stretched so tall letters - capitals, ascenders, ! and ?
+ * - reach the sky line. Letters that live in the grass band keep their size:
+ * the dots of i and j poke above the x-height line, but by less than
+ * TALL_TOLERANCE, so they are left alone. The stretch happens about the
+ * baseline, so the glyph still sits exactly on the baseline rule. The top is
+ * measured after `drop`, so a letter whose ink is dropped onto the rule still
+ * lands on the sky line rather than poking above it.
+ */
+const stretchToSky = (bounds, drop) => {
+    const top = bounds.minY + drop;
+    if (top >= TEMPLATE_X_HEIGHT - TALL_TOLERANCE) return 1;
+    const scale = (TEMPLATE_BASELINE - SKY_LINE) / (TEMPLATE_BASELINE - top);
+    if (!Number.isFinite(scale) || scale <= 1.001 || scale > MAX_STRETCH) {
+        return 1;
+    }
+    return scale;
+};
 
 const DEFAULT_STROKE_WIDTH = 70.9;
 const CURVE_STEPS = 16;
@@ -158,8 +207,13 @@ export const characterFromFileName = (fileName) => {
     return NAMED_CHARACTERS[name.toLowerCase()] ?? null;
 };
 
-/** Bounding box of a path's geometry, curves sampled finely enough to be exact. */
-export const pathBounds = (d) => {
+/**
+ * Bounding box of a path's geometry, curves sampled finely enough to be exact.
+ * Pass `above` to measure only the ink at or above that y - used to take a
+ * glyph's side bearings from its body, so a descender that swings left can
+ * tuck under the letter before it. The travelled length is always complete.
+ */
+export const pathBounds = (d, { above } = {}) => {
     const tokens =
         String(d).match(/[a-zA-Z]|-?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?/g) ||
         [];
@@ -173,6 +227,7 @@ export const pathBounds = (d) => {
 
     const include = (x, y) => {
         if (!Number.isFinite(x) || !Number.isFinite(y)) return;
+        if (above !== undefined && y > above) return;
         if (x < bounds.minX) bounds.minX = x;
         if (x > bounds.maxX) bounds.maxX = x;
         if (y < bounds.minY) bounds.minY = y;
@@ -356,6 +411,17 @@ export const pathBounds = (d) => {
     return bounds;
 };
 
+/** The opening tag of the pen-guide group, if the master has one. */
+const guideGroupTag = (raw) => /<g\b[^>]*\bid="guides"[^>]*>/i.exec(raw)?.[0];
+
+/**
+ * The guides layer can carry a transform of its own - Inkscape stores a
+ * layer's position that way - so it has to be applied when the strokes are
+ * drawn, exactly as any other SVG viewer would.
+ */
+export const parseGuideTransform = (raw) =>
+    attribute(guideGroupTag(raw), "transform") ?? "";
+
 /** The centre-line pen strokes of a master, in writing order. */
 export const parsePenGuides = (raw) => {
     const group = /<g\b(?![^>]*\/>)[^>]*\bid="guides"[^>]*>([\s\S]*?)<\/g>/i.exec(
@@ -423,27 +489,68 @@ export const parseMaster = (fileName, raw) => {
         return null;
     }
 
-    const left = bounds.minX - GLYPH_PADDING;
-    const width = Math.ceil(bounds.maxX + GLYPH_PADDING - left);
-    const right = bounds.maxX + GLYPH_PADDING;
-
     const strokes = parsePenGuides(raw);
+    const guideTransform = parseGuideTransform(raw);
+
+    // A letter that hangs below the line - a descender, or Q's tail - tucks
+    // under the letter before it, so its side bearings come from the body
+    // above the baseline rather than from the tail's swing. Each glyph's tail
+    // may reach a set distance past its box: a little for most, right under
+    // the letter before it for the j.
+    const body = descends(bounds)
+        ? pathBounds(ink, { above: TEMPLATE_BASELINE })
+        : bounds;
+    const spaced = Number.isFinite(body.minX) ? body : bounds;
+    const poke = TAIL_POKE[character] ?? DEFAULT_TAIL_POKE;
+    const left = Math.min(spaced.minX - GLYPH_PADDING, bounds.minX + poke);
+    const right = Math.max(spaced.maxX + GLYPH_PADDING, bounds.maxX - poke);
+    const width = Math.ceil(right - left);
+    // Where the box would sit with only the cautious overhang. The difference
+    // is the room a tailed neighbour needs to stay clear of this glyph's
+    // generous tail - the board adds it when the letter before also hangs
+    // below the line.
+    const cautiousLeft = Math.min(
+        spaced.minX - GLYPH_PADDING,
+        bounds.minX + DEFAULT_TAIL_POKE,
+    );
+
+    // Tall letters are stretched about the baseline so their tops meet the sky
+    // line. Letters that sit on the baseline have their ink dropped onto it
+    // (which also absorbs a round letter's overshoot); descenders keep the
+    // template's baseline so their tails fall into the dirt band. The viewBox
+    // never moves, so the board's rules stay exactly where they were.
+    const baseline = TEMPLATE_BASELINE;
+    const drop = descends(bounds) ? 0 : baseline - bounds.maxY;
+    const scale = stretchToSky(bounds, drop);
+    const centre = width / 2;
+    const scaledWidth = Math.ceil(width * scale);
 
     return {
         character,
         ink,
         strokes,
+        guideTransform,
         bounds: {
             top: bounds.minY,
             base: bounds.maxY,
             left: bounds.minX,
             right: bounds.maxX,
         },
-        width,
-        viewBox: `0 ${VIEWBOX_Y} ${width} ${VIEWBOX_HEIGHT}`,
-        // Baseline-aligned: the ink's own baseline lands on the template
-        // baseline so every glyph sits on the board's baseline rule.
-        transform: `translate(${-left} ${TEMPLATE_BASELINE - bounds.maxY})`,
+        width: scaledWidth,
+        scale,
+        drop,
+        tailed: descends(bounds),
+        tailRoom: Math.round((left - cautiousLeft) * scale),
+        viewBox: `${(width - scaledWidth) / 2} ${VIEWBOX_Y} ${scaledWidth} ${VIEWBOX_HEIGHT}`,
+        // Baseline-aligned: the ink is placed on the template's baseline (or
+        // left on it, for descenders), and any stretch is applied about that
+        // same point.
+        transform:
+            scale === 1
+                ? `translate(${-left} ${drop})`
+                : `translate(${centre} ${baseline}) scale(${scale}) ` +
+                  `translate(${-centre} ${-baseline}) ` +
+                  `translate(${-left} ${drop})`,
         padding: { left: bounds.minX - left, right: right - bounds.maxX },
     };
 };

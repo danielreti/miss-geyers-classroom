@@ -46,19 +46,21 @@
      id="guides"
      inkscape:groupmode="layer"
      inkscape:label="Pen guides"
-     style="display:inline">
+     style="display:inline;stroke-width:52;stroke-dasharray:none">
     <path
-       style="display:inline;fill:none;fill-opacity:1;stroke:#000000;stroke-width:70.9;stroke-linecap:round;stroke-miterlimit:4.2;stroke-dasharray:none;stroke-opacity:1"
-       d="m 470.95915,519.3217 191.14724,-1.15149"
+       style="display:inline;fill:none;fill-opacity:1;stroke:#000000;stroke-width:52.2;stroke-linecap:round;stroke-miterlimit:4.2;stroke-dasharray:none;stroke-opacity:1"
+       d="m 466.35319,522.77617 198.05618,1.15149"
        id="path3"
        sodipodi:nodetypes="cc" />
     <path
-       style="display:inline;fill:none;fill-opacity:1;stroke:#000000;stroke-width:70.9;stroke-linecap:round;stroke-miterlimit:4.2;stroke-dasharray:none;stroke-opacity:1"
-       d="M 611.44085,203.81361 726.58979,905.07064"
-       id="path2" />
+       style="display:inline;fill:none;fill-opacity:1;stroke:#000000;stroke-width:55;stroke-linecap:round;stroke-miterlimit:4.2;stroke-dasharray:none;stroke-opacity:1"
+       d="m 617.1983,192.29872 108.24,720.83235"
+       id="path2"
+       sodipodi:nodetypes="cc" />
     <path
-       style="display:inline;fill:none;fill-opacity:1;stroke:#000000;stroke-width:70.9;stroke-linecap:round;stroke-miterlimit:4.2;stroke-dasharray:none;stroke-opacity:1"
-       d="m 610.28936,203.81362 -324.72,713.9234"
-       id="path1" />
+       style="display:inline;fill:none;fill-opacity:1;stroke:#000000;stroke-width:54;stroke-linecap:round;stroke-miterlimit:4.2;stroke-dasharray:none;stroke-opacity:1"
+       d="m 610.28936,191.14724 -324.72,726.58978"
+       id="path1"
+       sodipodi:nodetypes="cc" />
   </g>
 </svg>
