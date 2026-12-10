@@ -1,221 +1,143 @@
+/* Account settings: a column of plain cards. */
+
 .account-page {
     display: flex;
     flex-direction: column;
-    align-items: center;
-    gap: 16px;
-    max-width: 560px;
+    gap: 18px;
+    max-width: 640px;
+    padding: 24px;
     margin: 0 auto;
-    padding: 32px 20px 56px;
-}
-
-.account-loading {
-    color: var(--text-muted);
 }
 
 .account-card {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    width: 100%;
-    padding: 22px;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-md);
+    padding: 22px 24px;
     background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
     box-shadow: var(--shadow-sm);
 }
 
 .account-card h2 {
-    font-size: 20px;
-    font-weight: 700;
+    margin-bottom: 12px;
+    font-size: 1.1rem;
+    letter-spacing: -0.01em;
 }
 
-.account-card h3 {
-    font-size: 16px;
-    font-weight: 600;
+.account-card.danger {
+    border-color: color-mix(in srgb, var(--danger) 40%, var(--border));
 }
 
-.account-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-}
-
-.account-tabs {
-    display: flex;
-    gap: 4px;
-    padding: 4px;
-    border-radius: var(--radius-sm);
-    background: var(--surface-2);
-}
-
-.account-tabs button {
-    flex: 1;
-    padding: 8px 12px;
-    border: 0;
-    border-radius: 6px;
-    background: transparent;
-    color: var(--text-muted);
-    font-weight: 600;
-    cursor: pointer;
-}
-
-.account-tabs button.active {
-    background: var(--surface);
-    color: var(--accent);
-    box-shadow: var(--shadow-sm);
-}
-
-.account-card form {
+.account-facts {
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 10px;
+    margin-bottom: 14px;
 }
 
-.account-card label {
+.account-facts > div {
     display: flex;
-    flex-direction: column;
-    gap: 5px;
-    color: var(--text-muted);
-    font-size: 13px;
+    gap: 12px;
+    align-items: baseline;
+}
+
+.account-facts dt {
+    flex: 0 0 120px;
+    font-size: 0.85rem;
     font-weight: 600;
+    color: var(--text-muted);
 }
 
-.account-card input {
-    padding: 9px 12px;
-    border: 1px solid var(--border);
+.account-facts dd {
+    margin: 0;
+    word-break: break-word;
+}
+
+.account-hint {
+    font-size: 0.9rem;
+    line-height: 1.6;
+    color: var(--text-muted);
+}
+
+.account-error,
+.account-note {
+    padding: 10px 12px;
+    margin-top: 12px;
+    font-size: 0.88rem;
     border-radius: var(--radius-sm);
-    outline: none;
-    background: var(--surface-2);
-    color: var(--text);
-    font: inherit;
 }
 
-.account-card input:focus {
-    border-color: var(--accent);
+.account-error {
+    color: var(--danger);
+    background: var(--danger-soft);
+}
+
+.account-note {
+    background: var(--accent-soft);
 }
 
 .account-actions {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px;
+    gap: 10px;
+    margin-top: 16px;
 }
 
 .account-btn {
+    display: inline-flex;
+    align-items: center;
     padding: 9px 16px;
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: var(--text);
+    text-decoration: none;
+    background: var(--surface-2);
     border: 1px solid var(--border);
     border-radius: var(--radius-sm);
-    background: var(--surface-2);
-    color: var(--text);
-    font-weight: 600;
     cursor: pointer;
-    transition: background 0.15s ease;
 }
 
-.account-btn:hover {
-    background: var(--border);
+.account-btn:hover:not(:disabled) {
+    border-color: var(--accent);
+}
+
+.account-btn:disabled {
+    opacity: 0.6;
+    cursor: default;
 }
 
 .account-btn.primary {
-    border-color: var(--accent);
-    background: var(--accent);
     color: var(--accent-contrast);
+    background: var(--accent);
+    border-color: var(--accent);
 }
 
-.account-btn.primary:hover {
+.account-btn.primary:hover:not(:disabled) {
     background: var(--accent-hover);
 }
 
 .account-btn.danger {
-    border-color: var(--danger);
     color: var(--danger);
-    background: transparent;
-}
-
-.account-btn.danger:hover {
     background: var(--danger-soft);
+    border-color: color-mix(in srgb, var(--danger) 35%, var(--border));
 }
 
-.account-btn:disabled {
-    opacity: 0.5;
-    cursor: default;
-}
-
-.account-hint {
-    margin: 0;
+.account-loading {
+    padding: 40px;
     color: var(--text-muted);
-    font-size: 13px;
-    line-height: 1.5;
+    text-align: center;
 }
 
-.account-error {
-    margin: 0;
-    padding: 9px 12px;
-    border-radius: var(--radius-sm);
-    background: var(--danger-soft);
-    color: var(--danger);
-    font-size: 13px;
-    font-weight: 600;
-}
+@media (max-width: 520px) {
+    .account-page {
+        padding: 16px;
+    }
 
-.account-notice {
-    margin: 0;
-    padding: 9px 12px;
-    border-radius: var(--radius-sm);
-    background: var(--accent-soft);
-    color: var(--accent);
-    font-size: 13px;
-    font-weight: 600;
-}
+    .account-card {
+        padding: 18px;
+    }
 
-.account-qr {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 8px;
-}
-
-.account-qr img {
-    border: 1px solid var(--border);
-    border-radius: var(--radius-sm);
-    background: #fff;
-}
-
-.account-qr code {
-    padding: 6px 10px;
-    border-radius: 6px;
-    background: var(--surface-2);
-    color: var(--text);
-    font-size: 12px;
-    letter-spacing: 0.08em;
-    word-break: break-all;
-}
-
-.account-recovery {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    padding: 14px;
-    border: 1px dashed var(--accent);
-    border-radius: var(--radius-sm);
-    background: var(--accent-soft);
-    font-size: 13px;
-}
-
-.account-recovery ul {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 4px 14px;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-}
-
-.account-recovery li {
-    font-family: monospace;
-    letter-spacing: 0.06em;
-}
-
-.account-recovery .account-btn {
-    align-self: flex-start;
+    .account-facts > div {
+        flex-direction: column;
+        gap: 2px;
+    }
 }

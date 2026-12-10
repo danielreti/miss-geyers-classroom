@@ -1,5 +1,5 @@
 {
-    "name": "gems-classroom",
+    "name": "teachsuite",
     "private": true,
     "version": "0.0.0",
     "type": "module",
@@ -8,9 +8,9 @@
         "build": "vite build",
         "lint": "eslint .",
         "preview": "vite preview",
-        "deploy": "npm run build && wrangler deploy --config dist/miss_geyers_classroom/wrangler.json",
-        "db:migrate:local": "wrangler d1 migrations apply miss-geyers-classroom --local",
-        "db:migrate:remote": "wrangler d1 migrations apply miss-geyers-classroom --remote"
+        "deploy": "npm run build && wrangler deploy --config dist/teachsuite/wrangler.json",
+        "db:migrate:local": "wrangler d1 migrations apply teachsuite --local",
+        "db:migrate:remote": "wrangler d1 migrations apply teachsuite --remote"
     },
     "dependencies": {
         "qrcode": "^1.5.4",

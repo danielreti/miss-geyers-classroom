@@ -93,12 +93,6 @@ export const TOOL_GROUPS = [
                 description: "What this app is and how your data is handled.",
                 icon: "about",
             },
-            {
-                path: "/changelog",
-                label: "Changelog",
-                description: "What has changed in each release.",
-                icon: "changelog",
-            },
         ],
     },
 ];

@@ -1,6 +1,6 @@
 {
     "$schema": "node_modules/wrangler/config-schema.json",
-    "name": "miss-geyers-classroom",
+    "name": "teachsuite",
     "main": "worker/index.js",
     "compatibility_date": "2026-12-01",
     "assets": {
@@ -8,11 +8,21 @@
         "not_found_handling": "single-page-application",
         "binding": "ASSETS",
     },
+    "routes": [
+        {
+            "pattern": "teachsuite.danandgem.com",
+            "custom_domain": true,
+        },
+    ],
+    "workers_dev": false,
+    "vars": {
+        "EMAIL_FROM": "TeachSuite <login@teachsuite.danandgem.com>",
+    },
     "d1_databases": [
         {
             "binding": "DB",
-            "database_name": "miss-geyers-classroom",
-            "database_id": "e3bf04e2-d326-43fe-840b-797c0777261b",
+            "database_name": "teachsuite",
+            "database_id": "3cc520fc-03a6-4245-890d-59d632e682a5",
             "migrations_dir": "worker/migrations",
         },
     ],

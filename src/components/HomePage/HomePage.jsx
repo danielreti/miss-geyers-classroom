@@ -11,7 +11,7 @@ export default function HomePage({
     return (
         <div className="home-page">
             <header className="home-hero">
-                <h2>Welcome to Miss Geyer&rsquo;s Classroom</h2>
+                <h2>Welcome to TeachSuite</h2>
                 <p>Pick a tool to get started.</p>
             </header>
 

@@ -5,21 +5,9 @@ import "./legacy-layout.css";
 import ToolIcon from "./ToolIcon.jsx";
 import { TOOL_GROUPS, HOME_PATH, toolForPath } from "./tools.js";
 import { useAuth } from "../../auth/auth-context.js";
+import { applyTheme, readStoredTheme, rememberTheme } from "../../theme.js";
 
-const THEME_KEY = "gg-theme";
 const SIDEBAR_KEY = "gg-sidebar-collapsed";
-
-function readStoredTheme() {
-    try {
-        const stored = localStorage.getItem(THEME_KEY);
-        if (stored === "light" || stored === "dark") return stored;
-    } catch {
-        // storage unavailable — fall through to the system preference
-    }
-    return window.matchMedia?.("(prefers-color-scheme: dark)").matches
-        ? "dark"
-        : "light";
-}
 
 export default function AppShell({ children }) {
     const location = useLocation();
@@ -47,16 +35,8 @@ export default function AppShell({ children }) {
     }, [accountOpen]);
 
     useEffect(() => {
-        const root = document.documentElement;
-        root.dataset.theme = theme;
-        // Pages built with light-dark() read color-scheme, so keep it in sync
-        // with the chosen theme instead of the OS preference.
-        root.style.colorScheme = theme;
-        try {
-            localStorage.setItem(THEME_KEY, theme);
-        } catch {
-            // ignore storage failures
-        }
+        applyTheme(theme);
+        rememberTheme(theme);
     }, [theme]);
 
     useEffect(() => {
@@ -83,10 +63,10 @@ export default function AppShell({ children }) {
             <aside className="app-sidebar">
                 <div className="app-sidebar-head">
                     <Link to={HOME_PATH} className="app-brand">
-                        <span className="app-brand-mark">MG</span>
+                        <span className="app-brand-mark">TS</span>
                         <span className="app-brand-text">
-                            Miss Geyer&rsquo;s
-                            <small>Classroom</small>
+                            TeachSuite
+                            <small>Classroom toolkit</small>
                         </span>
                     </Link>
                     <button
@@ -178,65 +158,35 @@ export default function AppShell({ children }) {
                             }
                             aria-expanded={accountOpen}
                             aria-label="Account"
-                            title={
-                                user
-                                    ? `Signed in as ${user.username}`
-                                    : "Sign in to sync"
-                            }
+                            title={`Signed in as ${user.username}`}
                         >
-                            {user ? (
-                                <span className="app-account-initial">
-                                    {user.username.slice(0, 1).toUpperCase()}
-                                </span>
-                            ) : (
-                                <ToolIcon name="picker" />
-                            )}
+                            <span className="app-account-initial">
+                                {user.username.slice(0, 1).toUpperCase()}
+                            </span>
                         </button>
                         {accountOpen && (
                             <div className="app-account-menu">
-                                {user ? (
-                                    <>
-                                        <p className="app-account-name">
-                                            Signed in as{" "}
-                                            <strong>{user.username}</strong>
-                                        </p>
-                                        <Link
-                                            to="/account"
-                                            className="app-account-item"
-                                            onClick={() =>
-                                                setAccountOpen(false)
-                                            }
-                                        >
-                                            Account settings
-                                        </Link>
-                                        <button
-                                            type="button"
-                                            className="app-account-item"
-                                            onClick={() => {
-                                                setAccountOpen(false);
-                                                signOut();
-                                            }}
-                                        >
-                                            Sign out
-                                        </button>
-                                    </>
-                                ) : (
-                                    <>
-                                        <p className="app-account-name">
-                                            Not signed in — data stays on this
-                                            device.
-                                        </p>
-                                        <Link
-                                            to="/account"
-                                            className="app-account-item"
-                                            onClick={() =>
-                                                setAccountOpen(false)
-                                            }
-                                        >
-                                            Sign in or create an account
-                                        </Link>
-                                    </>
-                                )}
+                                <p className="app-account-name">
+                                    Signed in as{" "}
+                                    <strong>{user.username}</strong>
+                                </p>
+                                <Link
+                                    to="/account"
+                                    className="app-account-item"
+                                    onClick={() => setAccountOpen(false)}
+                                >
+                                    Account settings
+                                </Link>
+                                <button
+                                    type="button"
+                                    className="app-account-item"
+                                    onClick={() => {
+                                        setAccountOpen(false);
+                                        signOut();
+                                    }}
+                                >
+                                    Sign out
+                                </button>
                             </div>
                         )}
                     </div>

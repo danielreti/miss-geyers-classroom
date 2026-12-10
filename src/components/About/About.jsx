@@ -5,7 +5,7 @@ export default function About() {
     return (
         <main className="about-page">
             <header className="about-head">
-                <h2>About Miss Geyer&rsquo;s Classroom</h2>
+                <h2>About TeachSuite</h2>
                 <p className="about-lede">
                     A set of small tools for the classroom: a student picker,
                     group maker, endless whiteboard, handwriting practice,
@@ -24,13 +24,17 @@ export default function About() {
             </section>
 
             <section className="about-card">
-                <h3>Accounts are optional</h3>
+                <h3>An account, and nothing else</h3>
                 <p>
-                    Every tool works without signing in — your work is kept in
-                    this browser. Creating an account adds two things: your
-                    whiteboard, planner, game progress and student lists sync to
-                    every device, and you can turn on two-factor sign-in with an
-                    authenticator app.
+                    TeachSuite is free to use — no ads, no tracking and no
+                    unsolicited emails. The only personal detail we ask for is
+                    your email address, and the only things we keep are that
+                    address and the work you save to your account.
+                </p>
+                <p>
+                    Signing in is passwordless: we email you a six-digit code
+                    and you type it in. Your username is only ever used on the
+                    Ideas &amp; Bugs board.
                 </p>
             </section>
 
@@ -55,9 +59,6 @@ export default function About() {
                 <div className="about-actions">
                     <Link className="about-btn primary" to="/feedback">
                         Ideas &amp; Bugs
-                    </Link>
-                    <Link className="about-btn" to="/changelog">
-                        Changelog
                     </Link>
                 </div>
             </section>

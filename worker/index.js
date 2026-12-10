@@ -1,4 +1,4 @@
-// The classroom Worker: serves the built SPA and the /api/* JSON API.
+// The TeachSuite Worker: serves the built SPA and the /api/* JSON API.
 
 import { error, json, sameOrigin } from "./lib/http.js";
 import { handleAuth } from "./routes/auth.js";

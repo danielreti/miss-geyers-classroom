@@ -1,6 +1,10 @@
-import { useCallback, useMemo, useState } from "react";
-import DEFAULT_LISTS from "../studentList.js";
-import { readLocal } from "../../sync/sync.js";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import {
+    hashString,
+    onDocumentsCleared,
+    readLocal,
+    writeSyncMeta,
+} from "../../sync/sync.js";
 import { useCloudDocument } from "../../sync/useCloudDocument.js";
 import CloudConflictDialog from "../../sync/CloudConflictDialog.jsx";
 import {
@@ -48,9 +52,8 @@ const readStoredSelection = () => {
  * and planner. The built-in lists are only a seed for a fresh install.
  */
 export default function StudentListsProvider({ children }) {
-    const [lists, setLists] = useState(
-        () => readStoredLists() ?? parseLists(DEFAULT_LISTS) ?? {},
-    );
+    // A fresh device starts blank: there is no built-in class list any more.
+    const [lists, setLists] = useState(() => readStoredLists() ?? {});
     const [selected, setSelected] = useState(readStoredSelection);
 
     const { conflict, syncing, signedIn, push, keepLocal, keepRemote } =
@@ -63,6 +66,24 @@ export default function StudentListsProvider({ children }) {
                 writeStoredLists(parsed);
             },
         });
+
+    // A brand-new account (or a device reset) starts with no lists at all.
+    // Writing the empty document down keeps anything from coming back on the
+    // next load, and recording its hash means the next pull simply takes the
+    // account's copy.
+    useEffect(
+        () =>
+            onDocumentsCleared(() => {
+                setLists({});
+                setSelected(null);
+                writeStoredLists({});
+                writeSyncMeta("student-lists", {
+                    revision: 0,
+                    hash: hashString("{}"),
+                });
+            }),
+        [],
+    );
 
     const listNames = Object.keys(lists);
     const selectedKey =

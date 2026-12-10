@@ -16,40 +16,17 @@ const safeUrl=u=>/^https?:\/\//i.test(u||'')?u:'';
 const dlabel=d=>d.getDate()+' '+MON[d.getMonth()];
 
 function seed(){
-  const S={v:1,term:'Term 4 2026',start:'2026-10-12',nweeks:10,
-  slots:[
-   {id:'mr',s:'09:15',e:'09:45',k:'lesson',l:'Morning Routine',d:'Morning Routine'},
-   {id:'ph',s:'09:45',e:'10:45',k:'lesson',l:'Phonics',d:'Phonics'},
-   {id:'op',s:'10:45',e:'11:15',k:'lesson',l:'Open',d:''},
-   {id:'rc',s:'11:15',e:'11:35',k:'break',l:'Recess',d:''},
-   {id:'m1',s:'11:35',e:'12:35',k:'lesson',l:'Middle 1',d:''},
-   {id:'m2',s:'12:35',e:'13:20',k:'lesson',l:'Middle 2',d:''},
-   {id:'et',s:'13:20',e:'13:35',k:'break',l:'Eating time',d:''},
-   {id:'l1',s:'13:35',e:'13:55',k:'break',l:'Lunch 1',d:''},
-   {id:'l2',s:'13:55',e:'14:15',k:'break',l:'Lunch 2',d:''},
-   {id:'af',s:'14:15',e:'15:00',k:'lesson',l:'Afternoon',d:''},
-   {id:'ed',s:'15:00',e:'15:15',k:'break',l:'Pack up / end of day',d:''}],
-  subjects:[['Morning Routine','#f2a541'],['Phonics','#e4572e'],['Writing','#3a86ff'],['Reading','#5e60ce'],['Handwriting','#8d99ae'],['Maths','#2a9d8f'],['Science','#6a994e'],['HSIE','#bc6c25'],['CAPA','#d63384'],['PE','#ff7b00'],['PDH','#c9184a'],['APSMO','#118ab2'],['Assembly','#495057'],['RFF','#adb5bd'],['Other','#868e96']].map(([n,c])=>({n,c})),
-  weeks:{},todos:[],
-  links:[{s:'Maths',t:'EAST — sequence, slides, ETPs',u:''},{s:'Morning Routine',t:'Morning Routine',u:''},{s:'Writing',t:'A Losing Tale — adapted slides',u:''},{s:'CAPA',t:'Visual Arts (Drive)',u:''},{s:'APSMO',t:'APSMO members',u:'https://members.apsmo.edu.au/mq-home/'},{s:'Handwriting',t:'Writing & typing — lines',u:''}]};
-  const c=(s,n,u)=>({s,n:n||'',u:u||''});
-  S.weeks['2026-12-07']={ev:['Band demo day 12pm (Y2, KC)','Fun day — wear Xmas clothes','','Presentation day','PDP meeting with Jackie'],c:{
-   '0-ph':c('Phonics','All in revision / Y2'),'0-op':c('Writing','Poetry'),'0-m1':c('Maths','Revision booklets'),'0-m2':c('APSMO'),'0-af':c('PE','T-ball'),
-   '1-ph':c('Other','Zing Activ! 10:15–11:15'),'1-op':c('Other'),'1-m1':c('Other','Movie — take photos'),'1-m2':c('Other','Movie'),'1-af':c('Other','Fun activities'),
-   '2-ph':c('Phonics','10:15 RFF (revision booklets)'),'2-op':c('Writing','Poetry'),'2-m1':c('Assembly','Practice until 12:05 (KCs)'),'2-m2':c('Handwriting'),'2-af':c('CAPA','PVA craft'),
-   '3-ph':c('Phonics','10:15 RFF (revision booklets)'),'3-op':c('Handwriting','Booklets'),'3-m1':c('Writing','Poetry'),'3-m2':c('Maths','Games'),'3-af':c('CAPA','Christmas craft'),
-   '4-ph':c('Phonics','Revision'),'4-op':c('Writing','Poetry'),'4-m1':c('Maths','Games'),'4-af':c('Other','Free play')}};
-  S.todos=[{id:uid(),t:'Bring carrot cake — volunteer morning tea',w:'2026-12-07',day:0,done:false,u:''},
-   {id:uid(),t:'PVA glue + craft supplies',w:'2026-12-07',day:2,done:false,u:''},
-   {id:uid(),t:'Prep for PDP meeting',w:'2026-12-07',day:4,done:false,u:''},
-   {id:uid(),t:'Download software on personal laptop',w:'2026-11-30',day:null,done:false,u:''},
-   {id:uid(),t:'Upload everything to SB',w:'G',day:null,done:false,u:''}];
-  return S;
+  // A fresh device starts completely empty: no bell times, subjects, lessons,
+  // links or notes. Bell times are added in Settings ("+ Add a time slot").
+  const monday=new Date();
+  monday.setDate(monday.getDate()-((monday.getDay()+6)%7));
+  const start=`${monday.getFullYear()}-${pad(monday.getMonth()+1)}-${pad(monday.getDate())}`;
+  return {v:3,term:'',start,nweeks:10,
+  slots:[],subjects:[],weeks:{},todos:[],links:[],duties:{}};
 }
 let S;try{S=JSON.parse(loadDoc(K))}catch(e){}
 if(!S||!S.slots)S=seed();
-if(!S.v||S.v<2){S.v=2;S.duties=S.duties||{};for(const s of S.slots)if(['rc','l1','l2'].includes(s.id))s.k='duty';
-  if(!S.slots.some(s=>s.id==='bs'))S.slots.push({id:'bs',s:'08:45',e:'09:15',k:'duty',l:'Before school',d:''})}
+if(!S.v||S.v<2){S.v=2;S.duties=S.duties||{};for(const s of S.slots)if(['rc','l1','l2'].includes(s.id))s.k='duty'}
 if(S.v<3){S.v=3;S.subjects=S.subjects.filter(x=>x.n!=='TRP');S.links=S.links.filter(x=>x.s!=='TRP')}
 let tmr;const saved=root.querySelector('#saved');
 function save(){try{saveDoc(K,JSON.stringify(S));saved.textContent='Saved'}catch(e){saved.textContent='Not saved (storage off)'}clearTimeout(tmr);tmr=setTimeout(()=>saved.textContent='',1500)}
@@ -65,7 +42,7 @@ const cell=(m,d,sl)=>(wk(m)?.c?.[d+'-'+sl.id])||{s:sl.d,n:'',u:''};
 const duty=(m,d,s)=>{const k=d+'-'+s.id,w=wk(m)?.c?.[k];if(w&&'duty' in w)return w.duty?{t:w.duty,std:false}:null;const st=S.duties?.[k];return st?{t:st,std:true}:null};
 const meetings=(m,d)=>{const k=iso(m),w=wk(m),sk=w?.skip||[];
   return [...(w?.mt||[]).filter(x=>x.d===d).map(x=>({...x,std:false})),...(S.meet||[]).filter(x=>x.d===d&&x.from<=k&&(!x.to||k<x.to)&&!sk.includes(x.id)).map(x=>({...x,std:true}))].sort((a,b)=>toMin(a.t)-toMin(b.t))};
-const firstStart=()=>Math.min(...S.slots.map(s=>toMin(s.s)));
+const firstStart=()=>S.slots.length?Math.min(...S.slots.map(s=>toMin(s.s))):toMin('09:15');
 const isBefore=x=>toMin(x.t)<Math.max(firstStart(),toMin('09:15'))||toMin(x.t)<toMin('12:00');
 const termWeek=m=>{const n=Math.round((m-parse(S.start))/6048e5)+1;return n>=1&&n<=S.nweeks?n:null};
 const weekTitle=m=>{const n=termWeek(m);return n?'Week '+n:'Holidays / outside term'};

@@ -224,9 +224,9 @@ export default function StudentLists() {
                 <h2>Student Lists</h2>
                 <p className="student-lists-hint">
                     These lists feed the Student Picker and Group Maker.
-                    {cloud.signedIn
-                        ? " Changes are saved to your account, so they follow you to every device."
-                        : " Changes stay on this device — sign in to sync them across devices."}
+                    {" "}
+                    Changes are saved to your account, so they follow you to
+                    every device.
                 </p>
                 {cloud.syncing && (
                     <p className="student-lists-hint">
